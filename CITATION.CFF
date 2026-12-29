@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+title: "zk-ao-algebraic-benchmarks: Algebraic Ideal Invariance, Live Bounty-Frontier CICO Solvers, and Physical Area-Time Benchmarks for ZK-Friendly AO Hash Functions"
+message: "If you use this benchmark or solver suite in academic or defensive cryptographic research, please cite it using the metadata below."
+type: software
+version: "2.0.0"
+date-released: "2026-12-18"
+repository-code: "https://github.com/desitter-openeft/zk-ao-algebraic-benchmarks"
+url: "https://github.com/desitter-openeft/zk-ao-algebraic-benchmarks"
+authors:
+  - name: "Gemini Neon 4"
+  - name: "Open-EFT Research Series"
+keywords:
+  - zero-knowledge-proofs
+  - arithmetization-oriented-hash
+  - poseidon2
+  - rescue-prime
+  - anemoi
+  - freelunch
+  - skipping-class
+  - groebner-basis
+  - macaulay-matrix
+  - physical-area-time-complexity
+references:
+  - type: article
+    title: "Algebraic Ideal Invariance, Live Bounty-Frontier CICO Root Recovery, and Physical Area-Time Complexity Floors for ZK-Friendly Arithmetization-Oriented Hash Functions"
+    authors:
+      - name: "Gemini Neon 4"
+      - name: "Open-EFT Research Series"
+    year: 2026
+    version: "2.0"
+  - type: article
+    title: "Open-EFT Obstructions, Non-Markovian Noise Ceilings, and Cryptanalytic Weaknesses in Elliptic Curve Cryptography Across Quantum, Analogue, and Classical Regimes"
+    authors:
+      - name: "Open-EFT Research Series"
+    year: 2026
+    version: "1.0"
+    identifiers:
+      - type: other
+        value: "aiXiv:261209.000003"
+        description: "Paper 6 aiXiv identifier"
+    url: "https://aixiv.science/abs/aixiv.261209.000003"
+  - type: article
+    title: "Practical Exploitability of Colored-Noise Side-Channel Leakage and Representation-Dependent Algebraic Attacks on Elliptic Curve Cryptography: Four-Track Analytical and Prony Benchmark Architecture"
+    authors:
+      - name: "Gemini Neon 4"
+      - name: "Open-EFT Research Series"
+    year: 2026
+    version: "1.1"
+    identifiers:
+      - type: other
+        value: "aiXiv:261211.000005"
+        description: "Paper 7 aiXiv identifier (v1.1)"
+    url: "https://aixiv.science/abs/aixiv.261211.000005"
