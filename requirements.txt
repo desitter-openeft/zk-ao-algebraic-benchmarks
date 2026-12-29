@@ -1,0 +1,9 @@
+# Core scientific and symbolic dependencies for zk-ao-algebraic-benchmarks (v2.0.0)
+numpy>=1.24.0
+sympy>=1.12
+
+# System compiler notes:
+# - zk_ao_algebraic_benchmark.py (v1.1.0): optional g++ (C++17 with __uint128_t) accelerates
+#   <=64-bit sparse modular rank computation; falls back automatically to built-in Python bigints.
+# - zk_ao_bounty_solver.py (v1.0.0): requires g++ with C++17 and OpenMP (-O3 -march=native -fopenmp)
+#   to compile the Barrett64 NTT/CRT and parallel resultant backend on first run.

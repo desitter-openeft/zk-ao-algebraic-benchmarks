@@ -1,0 +1,767 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Algebraic Ideal Invariance, Live Bounty-Frontier CICO Root Recovery, and Physical Area-Time Complexity Floors for ZK-Friendly Arithmetization-Oriented Hash Functions},
+  pdfauthor={Gemini Neon 4}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{bound}{Parametric Bound}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\Fpbar}{\overline{\mathbb{F}}_p}
+\newcommand{\Dreg}{D_{\mathrm{reg}}}
+\newcommand{\Dsemi}{D_{\mathrm{semi}}}
+\newcommand{\Dff}{D_{\mathrm{ff}}}
+\newcommand{\ME}{M_{\mathcal{E}}}
+\newcommand{\MEbar}{\overline{M}_{\mathcal{E}}}
+\newcommand{\MI}{M_{\mathcal{I}}}
+\newcommand{\polyDet}{\texttt{polyDet}}
+\newcommand{\matGen}{\texttt{matGen}}
+\newcommand{\sysGen}{\texttt{sysGen}}
+\newcommand{\uniSol}{\texttt{uniSol}}
+
+\title{\textbf{Algebraic Ideal Invariance, Live Bounty-Frontier CICO Root Recovery, and Physical Area-Time Complexity Floors for ZK-Friendly Arithmetization-Oriented Hash Functions}}
+
+\author{Gemini Neon 4}
+\date{December 2026 (v2.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a strictly non-Prony algebraic cryptanalysis, live bounty-frontier root-recovery, and physical-complexity audit of three leading Zero-Knowledge (ZK) Arithmetization-Oriented (AO) hash families---Poseidon2, Rescue-Prime, and Anemoi---extending the representation-invariance and artifact-discrimination framework of Paper~7 (\texttt{aiXiv:261211.000005}) and the thermodynamic/area-time ($AT$) cost-translation layer of Paper~6 (\texttt{aiXiv:261209.000003}). Unlike prime-field Elliptic Curve Discrete Logarithm benchmarks restricted to tiny primes by $O(p^{1/2})$ scaling, finite-field Macaulay linear algebra, FreeLunch determinant extraction, and Skipping Class resultant solvers scale polynomially in $\log p$, enabling exact profiling and end-to-end CICO root recovery directly over production ZK primes---KoalaBear ($2^{31}-2^{24}+1$), BabyBear ($2^{31}-2^{27}+1$), Mersenne-31 ($2^{31}-1$), Goldilocks ($2^{64}-2^{32}+1$), and BN254 ($254$-bit)---executed reproducibly via two standalone pure-ASCII C++17 harnesses: \texttt{zk\_ao\_algebraic\_benchmark.py} (\texttt{v1.1.0}, SHA-256 prefix \texttt{afd043bbfabb346b}, $12.41\text{ s}$) and \texttt{zk\_ao\_bounty\_solver.py} (\texttt{v1.0.0}, SHA-256 prefix \texttt{044df3d5ffd7ee39}, $8$-core OpenMP, $\mathrm{PeakRSS} = 346.7\text{ MB}$).
+
+Across four analytical and empirical tracks (Tracks~1A, 1B, 1C, and~2), we establish five primary findings. First (Track~1A), we prove an exact common-factor homogeneous syzygy for Anemoi's CCZ-equivalent Closed Flystel ($\beta(y'+v)E_1^{\mathrm{hom}} - (y'-v)^{\alpha-1}E_2^{\mathrm{hom}} \equiv 0$), forcing an immediate degree fall at $\Dff = \alpha + 1$ ($4, 6, 8$ for $\alpha=3,5,7$) across all tested production primes, and verify over KoalaBear, Mersenne-31, BN254, and Goldilocks that $\dim_{\Fp}(\Fp[\mathbf{x}]/I_{\mathrm{CICO}}) = (\alpha+2)^R < (2\alpha)^R$, anchoring Bouvier et al.'s Conjectures~1--2 to an explicit syzygy mechanism. Second (Track~1B), our Four-Test Artifact-Discrimination Protocol exposes fake affine quotient collapse ($9 \to 3$) from $x_i^p - x_i$ folding at $p \in \{5,11\}$ that vanishes over KoalaBear-31b; confirms $9/9$ exact Macaulay rank-profile invariance across NTT-sparse vs.\ matched random primes and sparse $\MI$ vs.\ dense Cauchy matrices while cleanly flagging weakened-MDS controls ($\Dff = 3$), explicitly separated from Beyne et al.'s multiplicative-subgroup zero-sum distinguisher ($|\mathbb{G}|=256$ over KoalaBear for $R_P \le 4$ vs.\ $v_2(p-1)=1$ on random controls); and verifies polynomial $\log_2 p$ GCD scaling ($\gamma = 1.238\,[1.021, 1.431]$) alongside Merz and Rodriguez Garcia's $t=12$ external-matrix weakness ($\ME = P_3 \otimes M_4$: $500/500$ exact skips, nullity $4$) and zero-overhead countermeasure ($\MEbar = M_4 \otimes P_3$: $0/500$, nullity $0$). Third (Track~1C, Anemoi FreeLunch Frontier), a dense quotient-ring \texttt{G\_SHIFT} formulation paired with $4$-way blocked Barrett64 NTT \polyDet{} recovers forward-verified KoalaBear CICO-1 roots through $r=5$ ($\alpha=3$, $D_I = 6{,}075$, \matGen{} $0.244\text{ s}$, \polyDet{} $31.60\text{ s}$) and $r=3$ ($\alpha=5$, $0.66\text{ s}$), completes live $r=6$ \matGen{} in $3.129\text{ s}$ and $103.52\text{ MB}$ matrix RAM ($679.8\times$ faster and $27.7\times$ smaller than Bariant et al.\ Table~7), and quantifies subideal spurious-root filtering across $80$ independent seeds ($64/231 = 27.7\%\,[22.3\%, 33.8\%]$ genuine). Fourth (Track~1C, Full-Width $t=16$ Poseidon2 Bounty Frontier), exact \emph{Skipping Class} CICO-1 root recovery reaches $16$ total rounds over KoalaBear ($\deg = 177{,}147$, $89.24\text{ s}$, $3$ forward-verified roots) and $12$ total rounds over Mersenne-31 ($\deg = 78{,}125$, $10.87\text{ s}$, $2$ roots; exact Ethereum $(R_F=6, R_P=4)$ structure solved in $0.17\text{ s}$). For bivariate CICO-2 over KoalaBear, an exact cubic elimination and $27\times 27$ multiplication-matrix resultant ($\deg_\mu = 162$) replaces $2^{31}$ brute-force parametrization search in $0.60\text{ s}$, recovering forward-verified CICO-2 solutions through $11$ rounds for $R_F=4$ ($0.85\text{ s}$) and $10$ rounds for $R_F=6$ ($19.01\text{ s}$, confirming exact resultant degree $\deg_y(\mathrm{Res}_x) = (\alpha-1)\alpha^{R_P+5} = 39{,}366$), while $\MEbar = M_4 \otimes P_4$ blocks every tested skip live. Fifth (Track~2), translating full-round $128$-bit Macaulay, Matrix-$F_5$, and FreeLunch \polyDet{} complexities into physical DRAM, $300\text{ K}$ Landauer, $100\text{ MW}$ CMOS, and Brent--Kung 2D $AT$ routing bounds shows that Anemoi's sub-$128$-bit RAM FreeLunch point ($l=1, \alpha=3, r=21$: $2^{118.16}$ ops) requires $10^{+7.92}$--$10^{+8.52}\text{ EB}$ of polynomial-matrix storage, incurring a $+28.05$ to $+29.05$-bit $AT$ routing penalty that lifts physical cost to $2^{146.21}$--$2^{147.21}$ $AT$-ops ($10^{+20.08}$--$10^{+20.38}$ days at $100\text{ MW}$).
+\end{abstract}
+
+\begin{table}[htbp]
+\centering
+\caption{Unified Notation and Epistemic Proof-Bar Ledger for Paper~8 v2.0 (Strictly Non-Prony Algebraic Scope).}
+\label{tab:notation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol / Metric} & \textbf{Definition / Convention} & \textbf{Role / Scope} \\
+\midrule
+$\Fp, \alpha, t, R_F, R_P$ & Prime field, S-box exponent $\gcd(\alpha,p-1)=1$, state width, external/internal rounds & Production ZK fields ($31, 64, 254$-bit) and matched random controls \\
+$\Dsemi, \Dff, \Dreg$ & Semi-regular Hilbert bound, first degree fall, and Macaulay regularity degree & Strictly distinguished from reduced Groebner output degree $\deg_{\max}(G)$ \\
+$H_{\mathcal{I}}(z), \dim(R/I)$ & Homogeneous Hilbert series $\prod(1-z^{d_j})/(1-z)^n$ and affine ideal degree $D_I$ & Regularity check~\cite{Bardet2015F5} and Anemoi Conjecture~2 audit~\cite{Bouvier2023Anemoi} \\
+$\ME, \MEbar, \MI$ & Poseidon2 external $P_{t/4}\otimes M_4$, countermeasure $M_4\otimes P_{t/4}$, and internal $\MI$ & Live $t=12, 16$ Skipping Class \& bounty-frontier tests~\cite{Grassi2023Poseidon2,Merz2026SkippingClass} \\
+$D_H, D_I, \Delta_{\mathrm{AT}}$ & FreeLunch quotient block dim $\alpha^r$, ideal degree $u\alpha^r$, and 2D wire-routing penalty & Live $r \le 6$ frontier \& physical RAM vs.\ Brent--Kung $AT$ audit~\cite{Bariant2024FreeLunch,BernsteinLange2013,Paper6} \\
+\midrule
+\multicolumn{3}{@{}p{\textwidth}@{}}{\raggedright \textbf{Mandatory Epistemic Tags:} \texttt{[ESTABLISHED]} (verified primary literature); \texttt{[DERIVED]} (symbolic/analytic proof); \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]} (exact modular Macaulay/Groebner/skip runs and forward-verified CICO-1/CICO-2 root recovery up to local hardware wall); \texttt{[PHYSICAL HARDWARE / THERMODYNAMIC BOUND]} (DRAM, Landauer, CMOS, Brent--Kung $AT$); \texttt{[BLOCKED BY DEGREE/COMPLEXITY WALL]} (full-round cryptographic security).} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Introduction, Scope, and Executive Verdict Ledger}
+\label{sec:intro}
+% =============================================================================
+
+Arithmetization-Oriented (AO) hash functions---notably Poseidon~\cite{Grassi2021Poseidon}, Poseidon2~\cite{Grassi2023Poseidon2}, Rescue-Prime~\cite{Szepieniec2020RescuePrime}, and Anemoi~\cite{Bouvier2023Anemoi}---minimize multiplicative depth and constraint count over large prime fields $\Fp$ to accelerate Zero-Knowledge proof systems (Groth16, Plonk/TurboPlonk~\cite{Liu2022AnemoiTurboPlonk}, and FRI-based STARKs). Because these primitives deliberately sit close to the algebraic-solving boundary to maximize prover efficiency, their security margins are determined almost entirely by multivariate polynomial solving against the Constrained-Input Constrained-Output (CICO) problem, rather than classical differential or linear cryptanalysis~\cite{Grassi2023Poseidon2,Szepieniec2020RescuePrime,Bouvier2023Anemoi}.
+
+This study extends two non-Prony methodological assets developed in Papers~6 and~7 of our cryptanalysis program into the ZK-friendly AO domain: (i)~Paper~7's algebraic ideal-invariance and small-instance artifact-discrimination discipline~\cite{Paper7}, and (ii)~Paper~6's thermodynamic, CMOS energy, and Brent--Kung area-time ($AT$) physical cost-translation framework~\cite{Paper6,BernsteinLange2013}. To preserve strict epistemic hygiene (Paper~6 Table~1), \textbf{no Prony auxiliary-variable or open-EFT bath analogies are introduced}: deterministic finite-field polynomial ideals over $\Fp$ have no continuous-time stochastic bath, and our analysis rests exclusively on commutative algebra, exact modular linear algebra, compiled end-to-end polynomial solvers, and physical hardware complexity bounds.
+
+\paragraph{Production-Prime Testing Frontier and Two-Layer Benchmark Architecture.}
+Unlike Paper~7's prime-field Semaev $f_3$ scans (capped at $k \le 24$ bits by $O(p^{1/2})$ complexity~\cite{Paper7}), exact Macaulay rank profiling, FreeLunch polynomial-matrix determinants, Skipping Class resultant elimination, and univariate $\gcd(F(X), X^p - X)$ root-finding scale polynomially in $\log_2 p$. Accordingly, our empirical program operates directly over \textbf{real production ZK primes}---KoalaBear ($p = 2^{31}-2^{24}+1$, $\alpha=3$), BabyBear ($p = 2^{31}-2^{27}+1$, $\alpha=7$), Mersenne-31 ($p = 2^{31}-1$, $\alpha=5$), Goldilocks ($p = 2^{64}-2^{32}+1$, $\alpha=7$), and BN254 ($254$-bit, $\alpha=5$)---organized into two complementary layers:
+\begin{enumerate}
+  \item \textbf{Structural Invariance \& Artifact-Discrimination Diagnostics (Track~1B, Section~\ref{sec:track1b}):} Exact Macaulay rank profiling, SymPy ideal-degree enumeration, tiny-prime folding controls ($p \in \{5,11,17,23\}$ isolated strictly to Test~1), multiplicative-subgroup integral boundaries, and $t=12$ linear-layer checks via \texttt{zk\_ao\_algebraic\_benchmark.py} (\texttt{v1.1.0}).
+  \item \textbf{Live End-to-End Bounty-Frontier Root Recovery (Track~1C, Section~\ref{sec:track1c}):} Full compiled C++17/OpenMP end-to-end CICO-1 and CICO-2 root-recovery engines pushing Bariant et al.'s FreeLunch~\cite{Bariant2024FreeLunch} on Anemoi ($l=1$, $r \le 6$) and Merz and Rodriguez Garcia's \emph{Skipping Class}~\cite{Merz2026SkippingClass} on full-width $t=16$ Poseidon2 (up to $16$ total rounds for CICO-1 and $11$ total rounds for bivariate CICO-2, matching Ethereum Poseidon Initiative bounty parameters) directly to the local $8$-core / $1.8\text{ GiB}$ RAM workstation frontier via \texttt{zk\_ao\_bounty\_solver.py} (\texttt{v1.0.0}), with independent pure-Python forward-permutation verification on every recovered solution.
+\end{enumerate}
+Full-round $128$-bit production parameter sets remain mathematically and physically beyond local execution and are audited analytically and via Track~2 physical $AT$ ceilings (Section~\ref{sec:track2}).
+
+\begin{table}[htbp]
+\centering
+\caption{Executive Verdict Ledger Across All Paper~8 v2.0 Tracks (\texttt{zk\_ao\_algebraic\_benchmark.py} v1.1.0, \texttt{afd043bbfabb346b}; \texttt{zk\_ao\_bounty\_solver.py} v1.0.0, \texttt{044df3d5ffd7ee39}).}
+\label{tab:exec_ledger}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.15cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Track / Audit} & \textbf{Core Finding} & \textbf{Verified Quantitative Metric} & \textbf{Epistemic Verdict Tag} \\
+\midrule
+Track~1A: Flystel Syzygy & Exact Closed-Flystel common-factor syzygy forces $\Dff = \alpha+1$ and explains Anemoi Conj.~1--2 & $\Dff = 4,6,8$ ($\alpha=3,5,7$); $\dim(R/I) = 5, 25, 7, 9 = (\alpha+2)^R$ & \texttt{[DERIVED]} \& \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]} \\
+Track~1B: Test~1--3 (Invariance) & Tiny-prime FE folding ($9\to 3$) absent on ZK primes; $9/9$ NTT-vs.-random \& $\MI$-vs.-Cauchy invariance; weak MDS $\Dff=3$ & $9/9$ identical ranks; Beyne $|\mathbb{G}|=256$ zero-sum hits KoalaBear $R_P\le 4$ & \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]} \\
+Track~1B: Test~4 \& $t=12$ Skip & Poly $\log p$ GCD scaling; exp.\ round scaling; $t=12$ $\MEbar=M_4\otimes P_3$ kills $(X,-X)$ skip & $\gamma=1.238\,[1.021,1.431]$; $\beta=1.883\,[1.743,1.946]$; nullity $4 \to 0$ & \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]} \\
+Track~1C: Anemoi FreeLunch Frontier & Dense \texttt{G\_SHIFT} \matGen{} breaks $r \le 6$ bottleneck ($679.8\times$ vs.\ \cite{Bariant2024FreeLunch} Tbl.~7); live $r \le 5$ CICO-1 roots & $r{=}5$: \matGen{} $0.24\text{ s}$, \polyDet{} $31.60\text{ s}$; $r{=}6$ \matGen{} $3.13\text{ s}$ ($103.5\text{ MB}$); $64/231$ ($27.7\%$) genuine & \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]} \\
+Track~1C: Poseidon2 $t=16$ Bounty Frontier & Live $t=16$ CICO-1 ($16\text{ r}$ KB, $12\text{ r}$ M31) \& CICO-2 ($11\text{ r}$ $R_F{=}4$, $10\text{ r}$ $R_F{=}6$) via $27{\times}27$ mul-mat res.; $\MEbar$ blocks all skips & KB CICO-1 $16\text{ r}$: $89.2\text{ s}$ ($3$ roots); M31 \texttt{(6,4)}: $0.17\text{ s}$ ($2$ roots); KB CICO-2 \texttt{(6,4)}: $19.0\text{ s}$ ($\deg_y = 2{\cdot}3^9$) & \texttt{[DERIVED]} \& \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]} \\
+Track~2: Physical $AT$ \& FreeLunch & Full-round Macaulay/F5 exceed $2^{182}$--$2^{707}$ $AT$-ops; Anemoi $2^{118.16}$ RAM FreeLunch hits $10^{8.5}\text{ EB}$ wall & Anemoi $l=1,\alpha=3,r=21$: $+28.05$--$+29.05\text{ b}$ $AT$ $\implies 2^{146.2}$--$2^{147.2}$ & \texttt{[PHYSICAL HARDWARE / THERMODYNAMIC BOUND]} \& \texttt{[BLOCKED BY DEGREE/COMPLEXITY WALL]} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section[Analytical Algebraic Theory: CICO Encodings, Flystel Syzygies, and Representation Invariance (Track 1A)]{Analytical Algebraic Theory: CICO Encodings, Flystel Syzygies,\\and Representation Invariance (Track 1A)}
+\label{sec:track1a}
+% =============================================================================
+
+\subsection{Verbatim CICO-1 Polynomial Formulations Across Three AO Families}
+Let $P: \Fp^t \to \Fp^t$ be an AO permutation with odd S-box exponent $\alpha \ge 3$ satisfying $\gcd(\alpha, p-1) = 1$. The CICO-$k$ problem~\cite{Bariant2024FreeLunch,Bouvier2023Anemoi,Merz2026SkippingClass} asks for an input with $k$ constrained coordinates (e.g., last $k$ words equal to $0$) whose image under $P$ satisfies $k$ constrained output coordinates (e.g., last $k$ words equal to $0$). Following primary specifications verbatim:
+\begin{enumerate}
+  \item \textbf{Poseidon2}~\cite{Grassi2023Poseidon2}: Applies an initial external linear layer $\ME$ before Round~0 (limiting Bariant et al.~\cite{Bariant2022ToSC} round-skipping to $1$ round), followed by $R_f = R_F/2$ external rounds $\mathcal{E}_i(x) = \ME((x_0+c_0^{(i)})^\alpha,\dots,(x_{t-1}+c_{t-1}^{(i)})^\alpha)$, $R_P$ internal rounds $\mathcal{I}_i(x) = \MI((x_0+\hat{c}_0^{(i)})^\alpha, x_1,\dots,x_{t-1})$ with a single round constant on word~$0$, and $R_f$ trailing external rounds. For $t=3$, $\ME = \MI$ is an MDS diagonal-plus-rank-1 matrix ($\mu_i \in \{2,\dots,p/4\}$); for $t = 4t' \ge 8$, $\ME = P_{t'}\otimes M_4$ where $P_{t'} = \mathrm{circ}(2,1,\dots,1)$ and $M_4$ is the $4\times 4$ MDS matrix of~\cite{Grassi2023Poseidon2} (Sec.~5.1). Introducing one intermediate variable $y_r$ per internal S-box input produces a square degree-$\alpha$ system in $n = R_P + 1$ variables for the $(1 + R_P)$-round core.
+  \item \textbf{Rescue-Prime (Rescue-XLIX)}~\cite{Szepieniec2020RescuePrime}: Iterates $N$ rounds of $x \mapsto x^\alpha$, MDS matrix $M$, constants $C$, inverse S-box $x \mapsto x^{1/\alpha}$, MDS $M$, and constants $C'$ (flipped S-box order relative to original Rescue). Introducing intermediate variables $z_i$ after each $x^{1/\alpha}$ step folds both half-rounds into $2R$ exact degree-$\alpha$ equations $z_i^\alpha - u_i(x_{\mathrm{prev}}^\alpha) = 0$ (for $t=2$, $n=2R$ variables after eliminating one final variable via the linear output constraint), completely bypassing the dense exponent $\alpha^{-1} \bmod (p-1)$~\cite{Szepieniec2020RescuePrime,Bariant2024FreeLunch}.
+  \item \textbf{Anemoi ($l=1$, width $t=2$)}~\cite{Bouvier2023Anemoi,Bariant2024FreeLunch}: Iterates $n_r$ rounds $R_i = \mathcal{H} \circ \mathcal{M} \circ \mathcal{A}_i$ followed by a final linear layer $\mathcal{M}$. For $l=1$, $\mathcal{M}_x^1 = I$ and the linear layer reduces strictly to the Pseudo-Hadamard Transform (PHT) $\mathcal{M}(x,y) = (2x+y, x+y)$~\cite{Bouvier2023Anemoi} (Sec.~5.3 Eq.~3). By CCZ-equivalence of the open ($\mathcal{H}$) and closed ($\mathcal{V}$) Flystel (Proposition~1 of~\cite{Bouvier2023Anemoi}), each round $(x',y') \mapsto (u,v)$ with $\beta = g$ (multiplicative generator) and $\gamma = g^{-1}$ is encoded exactly by two verification polynomials:
+  \begin{equation}
+    E_1(x',y',v) = (y' - v)^\alpha + \beta y'^2 + \gamma - x' = 0, \qquad
+    E_2(x',y',u,v) = (u - x') - \beta(v^2 - y'^2) + \gamma = 0,
+    \label{eq:flystel_closed}
+  \end{equation}
+  where $E_2$ is the exact difference of the two Closed-Flystel equations~\cite{Bouvier2023Anemoi} (Eq.~5), yielding $n = 2R$ equations ($R$ of degree $\alpha$ and $R$ of degree $2$) in $n = 2R$ variables.
+\end{enumerate}
+
+\subsection{Regular Hilbert Series and the Anemoi Common-Factor Syzygy}
+For a homogeneous system $(f_1,\dots,f_m) \subset \Fp[x_1,\dots,x_n]$ of degrees $(d_1,\dots,d_m)$, Bardet, Faugere, and Salvy~\cite{Bardet2015F5} (Proposition~4, Corollary~5) show that $(f_1,\dots,f_m)$ is regular if and only if its Hilbert series equals
+\begin{equation}
+  H_{\mathrm{semi}}(z) = \frac{\prod_{j=1}^{m}(1 - z^{d_j})}{(1 - z)^n},
+  \label{eq:hilbert_reg}
+\end{equation}
+whose first non-positive coefficient index defines the semi-regular degree $\Dsemi$ (coinciding with Macaulay's bound $\sum_{j=1}^n (d_j - 1) + 1$ for square $m=n$ systems). We define the homogeneous \textbf{first-fall degree} $\Dff$ as the lowest degree $D \ge \min_j d_j$ where the exact Macaulay matrix $\mathcal{M}_D(\{f_j^{\mathrm{hom}}\})$ exhibits a nontrivial rank deficiency $\mathrm{def}(D) = \mathrm{rank}_{\mathrm{semi}}(D) - \mathrm{rank}(\mathcal{M}_D) > 0$, strictly distinguishing $\Dff$ and $\Dreg$ from reduced Groebner output degrees $\deg_{\max}(G)$~\cite{Paper7}.
+
+\begin{theorem}[Anemoi Closed-Flystel Common-Factor Syzygy and First-Fall Bound \texttt{[DERIVED]}]
+\label{thm:flystel_syzygy}
+For Anemoi over any odd prime field $\Fp$ ($\alpha \ge 3$, $\beta = g \ne 0$) modeled via Eq.~\eqref{eq:flystel_closed}, every round pair $(E_1^{(r)}, E_2^{(r)})$ ($r=0,\dots,R-1$) generates a nontrivial top-degree homogeneous syzygy at degree $D = \alpha + 1$:
+\begin{equation}
+  \beta\big(y'^{(r)} + v^{(r)}\big)\, E_1^{(r),\mathrm{hom}} - \big(y'^{(r)} - v^{(r)}\big)^{\alpha-1}\, E_2^{(r),\mathrm{hom}} \equiv 0.
+  \label{eq:flystel_syz}
+\end{equation}
+Consequently, for every round count $R \ge 1$ with $\Dsemi > \alpha + 1$:
+\begin{enumerate}
+  \item The homogeneous Macaulay matrix suffers an exact first degree fall at $\Dff = \alpha + 1$ ($4, 6, 8$ for $\alpha = 3, 5, 7$) with at least $R$ independent nontrivial syzygies ($\mathrm{def}(\alpha+1) \ge R$), strictly violating semi-regularity.
+  \item Evaluating the corresponding affine linear combination cancels all degree-$(\alpha+1)$ terms identically, dropping the affine residual degree to at most $\alpha$.
+  \item Geometrically, the shared projective factor $(y'^{(r)} - v^{(r)}) = 0$ at infinity eliminates $1$ intersection point per round from the naive Bezout product $(2\alpha)^R$ when paired with the affine Flystel graph structure, directly accounting for the linear solving-degree growth $d_{\mathrm{exp}} = 2n_r + \kappa_\alpha \ll \Dsemi$ and reduced ideal degree $\deg(I_{\mathrm{CICO}}) = (\alpha + 2)^{n_r} < (2\alpha)^{n_r}$ conjectured in Bouvier et al.~\cite{Bouvier2023Anemoi} (Conjectures~1--2) and bounded via FreeLunch subideals in Bariant et al.~\cite{Bariant2024FreeLunch} (Proposition~8).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $x'^{(r)}, y'^{(r)}$ are linear in the round-$r$ inputs and $u^{(r)}, v^{(r)}$ are linear (or variables), the top-degree homogeneous parts of Eq.~\eqref{eq:flystel_closed} are $E_1^{(r),\mathrm{hom}} = (y'^{(r)} - v^{(r)})^\alpha$ (degree $\alpha \ge 3$) and $E_2^{(r),\mathrm{hom}} = \beta\big((y'^{(r)})^2 - (v^{(r)})^2\big) = \beta(y'^{(r)} - v^{(r)})(y'^{(r)} + v^{(r)})$ (degree $2$). Because $\gcd(E_1^{(r),\mathrm{hom}}, E_2^{(r),\mathrm{hom}}) = (y'^{(r)} - v^{(r)}) \ne 1$, the Koszul syzygy $E_2^{\mathrm{hom}} E_1^{\mathrm{hom}} - E_1^{\mathrm{hom}} E_2^{\mathrm{hom}} = 0$ of degree $\alpha + 2$ divides cleanly by $(y'^{(r)} - v^{(r)})$, producing the degree-$(\alpha+1)$ non-Koszul syzygy~\eqref{eq:flystel_syz}. Because each round $r \in \{0,\dots,R-1\}$ introduces distinct variable $v^{(r)}$, the $R$ syzygies are linearly independent in $\mathcal{M}_{\alpha+1}$, forcing $\mathrm{def}(\alpha+1) \ge R$ and $\Dff = \alpha+1$. Multiplying the full affine equations~\eqref{eq:flystel_closed} by $\beta(y'+v)$ and $-(y'-v)^{\alpha-1}$ cancels the degree-$(\alpha+1)$ homogeneous part identically, leaving degree $\le \alpha$ (verified symbolically in SymPy for $\alpha \in \{3,5,7\}$).
+\end{proof}
+
+\subsection{Prime-Sparsity Ideal Invariance vs.\ Subgroup Integral Caveat}
+Production ZK fields prioritize sparse NTT-friendly primes ($p = c\cdot 2^k + 1$, such as KoalaBear $2^{31}-2^{24}+1$, BabyBear $2^{31}-2^{27}+1$, and Goldilocks $2^{64}-2^{32}+1$) or Mersenne primes ($2^{31}-1$) for fast modular reduction and radix-2 FFTs. Extending Paper~7 Theorem~3~\cite{Paper7} from Semaev ideals to AO CICO ideals requires an essential distinction between \textbf{algebraic Groebner/Macaulay complexity} and \textbf{multiplicative-subgroup integral attacks}:
+
+\begin{theorem}[Prime-Sparsity Algebraic Ideal Invariance vs.\ Integral Scope Boundary \texttt{[DERIVED]}]
+\label{thm:prime_invariance}
+Let $F_p \subset \Fp[x_1,\dots,x_n]$ be a CICO polynomial system for Poseidon2, Rescue-Prime, or Anemoi over prime $p > \Dreg$ with generic non-degenerate MDS matrix and round constants.
+\begin{enumerate}
+  \item \emph{Algebraic Ideal Invariance:} For any degree $D < p$, the homogeneous Macaulay matrix $\mathcal{M}_D(F_p^{\mathrm{hom}})$, its exact rank $\mathrm{rank}_{\Fp}(\mathcal{M}_D)$, Hilbert function, and first-fall degree $\Dff$ depend solely on the vanishing of polynomial minors in the matrix and constant coefficients modulo $p$. Outside a Zariski-closed set of degenerate moduli dividing those minors, replacing a generic dense prime with an NTT-friendly sparse prime (or replacing Poseidon2's dense Cauchy matrix with its sparse MDS $\MI$ for $t=3$) leaves $\mathrm{rank}(\mathcal{M}_D)$, $\Dff$, and asymptotic Groebner complexity strictly invariant.
+  \item \emph{Multiplicative-Subgroup Integral Scope Boundary (Beyne et al.~\cite{Beyne2020Oddity}):} Smoothness of $p-1$ (specifically $2^k \mid p-1$ in NTT primes) does \emph{not} leave integral attacks invariant. By Proposition~2 of~\cite{Beyne2020Oddity}, for any multiplicative subgroup $\mathbb{G} \subset \Fp^\times$ and univariate polynomial $F$ with $\deg(F) < |\mathbb{G}|$,
+  \begin{equation}
+    \sum_{x \in \mathbb{G}} F(x) - |\mathbb{G}|\cdot F(0) \equiv 0 \pmod{p}.
+    \label{eq:beyne_subgroup}
+  \end{equation}
+  Thus NTT-friendly primes expose fine-grained zero-sum distinguishers of cost $|\mathbb{G}|+1 = 2^s + 1$ across arbitrary $s \le v_2(p-1)$ whenever $\alpha^R < 2^s$, whereas generic primes with $v_2(p-1) = 1$ admit no large power-of-2 multiplicative subgroups.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Upgraded Four-Test Artifact-Discrimination Protocol}
+To prevent false-alarm breaks or overlooked structural flaws in reduced-round AO experiments, we upgrade Paper~7's three-test protocol~\cite{Paper7} with a dedicated finite-field folding audit:
+
+\begin{proposition}[Field-Equation Collapse Threshold and Four-Test Protocol \texttt{[DERIVED]}]
+\label{prop:four_tests}
+When evaluating an affine polynomial ideal $I = \langle F \rangle \subset \Fp[x_1,\dots,x_n]$ over a small prime $p$, adjoining the field equations $x_i^p - x_i = 0$ projects the variety $V_{\Fpbar}(I)$ onto its $\Fp$-rational points $V_{\Fp}(I)$, collapsing the affine quotient dimension from the algebraic ideal degree $D_I = \dim_{\Fpbar}(\Fpbar[\mathbf{x}]/I)$ down to $|V_{\Fp}(I)|$ as soon as Macaulay degree $D \ge p$. Valid cryptanalytic extrapolation to production ZK fields ($p \ge 2^{31}$) therefore requires passing four joint checks:
+\begin{itemize}
+  \item \textbf{Test~1 (Field-Equation Collapse Audit):} Enforce $p \gg \Dsemi$ and verify zero discrepancy between pure-ideal and field-equation-augmented quotient dimensions across $D \le \Dsemi$.
+  \item \textbf{Test~2 (Exact Macaulay $\Dff$ vs.\ $\Dsemi$):} Compute exact modular ranks of $\mathcal{M}_D(F^{\mathrm{hom}})$ against Eq.~\eqref{eq:hilbert_reg} to separate semi-regular behavior ($\mathrm{def}(D) = 0$) from structural syzygies ($\Dff < \Dsemi$).
+  \item \textbf{Test~3 (Prime-Sparsity \& Linear-Layer Invariance + Subgroup Caveat):} Verify exact rank-profile equality across NTT-sparse vs.\ matched random primes and sparse vs.\ dense linear layers, paired with an explicit $v_2(p-1)$ multiplicative-subgroup degree check (Eq.~\eqref{eq:beyne_subgroup}).
+  \item \textbf{Test~4 (Positive Controls \& Bootstrap Scaling CIs):} Confirm that deliberate weakened-MDS / invariant-subspace controls trigger immediate degree/rank collapse while sound instances follow polynomial $\log_2 p$ scaling and exponential round scaling with 1{,}000-resample bootstrap 95\% CIs.
+\end{itemize}
+\end{proposition}
+
+% =============================================================================
+\section[Empirical Production-Prime Invariance, Positive Controls, and Countermeasures (Track 1B)]{Empirical Production-Prime Invariance, Positive Controls,\\and Countermeasures (Track 1B)}
+\label{sec:track1b}
+% =============================================================================
+
+We executed \texttt{zk\_ao\_algebraic\_benchmark.py} (v1.1.0, SHA-256 prefix \texttt{afd043bbfabb346b}, pure ASCII, total runtime $12.41\text{ s}$) using an automatically compiled C++17 sparse modular Gaussian-elimination backend (\texttt{\_\_uint128\_t} arithmetic for $\le 64$-bit primes) paired with an exact arbitrary-precision Python sparse backend for $254$-bit BN254. Every assertion across all five modules passed with zero failures.
+
+\subsection{Test 1 (Field-Equation Collapse) and Exact Anemoi Conjecture~2 Audit}
+Table~\ref{tab:test1_e4} locks the two foundational finite-field verification suites. In the upper panel (Test~1), Rescue-Prime ($R=1, n=2, \alpha=3, \Dsemi=5$) has exact algebraic Bezout quotient dimension $3^2 = 9$ over $\Fpbar$. Evaluating affine Macaulay matrices with field equations $x_i^p - x_i$ over tiny primes $p=5$ ($D=6$) and $p=11$ ($D=12$) triggers artificial field-equation collapse (\texttt{FE\_collapse = True}), slashing the quotient dimension from $9 \to 3$, whereas $p \in \{17, 23\}$ at $D=6$ and production KoalaBear-31b ($p \approx 2.13\times 10^9 \gg D$) preserve the exact algebraic dimension $9$. In the lower panel (SymPy \texttt{grevlex} Groebner staircase enumeration), exact $l=1$ Anemoi CICO-1 systems over KoalaBear-31b, Mersenne-31, BN254, and Goldilocks-64b match Bouvier et al.'s Conjecture~2~\cite{Bouvier2023Anemoi} identically: $\dim_{\Fp}(R/I_{\mathrm{CICO}}) = (\alpha + 2)^R$ ($5, 25, 7, 7, 9$), strictly below the Bezout product $(2\alpha)^R$ ($6, 36, 10, 10, 14$), while keeping reduced Groebner output degrees $\deg_{\max}(G)$ strictly distinct from $\Dff$ and $\Dsemi$.
+
+\begin{table}[htbp]
+\centering
+\caption{Locked Module~1--2 Benchmarks (\texttt{zk\_ao\_algebraic\_benchmark.py} v1.1.0): Test~1 Field-Equation Collapse Audit (top) and Exact SymPy Verification of Anemoi $l=1$ Conjecture~2 Ideal Degrees over Production ZK Primes (bottom). Tag: \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]}.}
+\label{tab:test1_e4}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Panel A: Test~1 Field-Equation Collapse (Rescue-Prime $R{=}1, n{=}2, \alpha{=}3, \Dsemi{=}5$, Bezout $= 9$)}} \\
+\midrule
+Field / Prime & $p$ & $D_{\mathrm{eval}}$ & $\dim_{\mathrm{no\text{-}FE}}(D{=}6)$ & $\dim_{\mathrm{FE}}(D_{\mathrm{eval}})$ & \multicolumn{2}{c}{FE Collapse?} \\
+\midrule
+\texttt{Tiny\_p5}      & $5$                   & $6$  & $9$ & $3$             & \multicolumn{2}{c}{\textbf{True} ($9 \to 3$ artifact)} \\
+\texttt{Tiny\_p11}     & $11$                  & $12$ & $9$ & $3$             & \multicolumn{2}{c}{\textbf{True} ($9 \to 3$ artifact)} \\
+\texttt{Tiny\_p17}     & $17$                  & $6$  & $9$ & $9$             & \multicolumn{2}{c}{False ($p > D$)} \\
+\texttt{Tiny\_p23}     & $23$                  & $6$  & $9$ & $9$             & \multicolumn{2}{c}{False ($p > D$)} \\
+\texttt{KoalaBear\_31b}& $2{,}130{,}706{,}433$ & $6$  & $9$ & N/A ($p \gg D$) & \multicolumn{2}{c}{False (production)} \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Panel B: Exact Anemoi $l{=}1$ PHT CICO-1 Ideal Degree vs.\ Bouvier et al.~\cite{Bouvier2023Anemoi} Conjecture~2}} \\
+\midrule
+Instance (Production Prime) & $\alpha$ & $R$ & Exact $D_I$ & Conj.~2 $(\alpha{+}2)^R$ & Bezout $(2\alpha)^R$ & $\deg_{\max}(G)$ (ms) \\
+\midrule
+Anemoi $l{=}1$ (KoalaBear-31b, $g{=}3$)   & $3$ & $1$ & $5$  & $5$  & $6$  & $3$ ($28.8\text{ ms}$) \\
+Anemoi $l{=}1$ (KoalaBear-31b, $g{=}3$)   & $3$ & $2$ & $25$ & $25$ & $36$ & $5$ ($539.2\text{ ms}$) \\
+Anemoi $l{=}1$ (Mersenne31-31b, $g{=}7$)  & $5$ & $1$ & $7$  & $7$  & $10$ & $4$ ($44.8\text{ ms}$) \\
+Anemoi $l{=}1$ (BN254-254b, $g{=}5$)      & $5$ & $1$ & $7$  & $7$  & $10$ & $4$ ($38.7\text{ ms}$) \\
+Anemoi $l{=}1$ (Goldilocks-64b, $g{=}7$)  & $7$ & $1$ & $9$  & $9$  & $14$ & $5$ ($74.2\text{ ms}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tests 2 \& 3: Exact Macaulay Profiling, Invariance, and Integral Caveat}
+Table~\ref{tab:macaulay_prof} locks our exact homogeneous Macaulay rank profiling across all three AO families, five production ZK primes, matched generic random primes, and the weakened-MDS positive control (up to $1{,}287$ homogeneous columns per degree slice):
+\begin{itemize}
+  \item \textbf{Sound Poseidon2 and Rescue-Prime Confirm Semi-Regularity:} Every sound Poseidon2 ($\MI$ and Cauchy $\ME$) and Rescue-Prime instance exhibits zero rank deficiency ($\Dff = \text{None}$, $\mathrm{def}(D) = 0$) up to $D_{\max}$ across $31$-, $64$-, and $254$-bit primes.
+  \item \textbf{Weakened-MDS Positive Control Triggers Immediately:} Replacing Poseidon2's $\MI$ with a rank-deficient active-feedback matrix (\texttt{Poseidon2\_WEAK}, $M_{0,0}=0$) triggers an immediate first fall at $\Dff = 3$ (vs.\ $\Dsemi = 7$ at $R_P=2$ with cumulative deficiencies \texttt{3:1, 4:3, 5:6, 6:8, 7:9, 8:9}, and vs.\ $\Dsemi = 9$ at $R_P=3$ reaching \texttt{9:27}), proving our rank-drop detector activates cleanly on real linear-layer defects.
+  \item \textbf{Anemoi $l=1$ PHT Confirms Theorem~\ref{thm:flystel_syzygy} Across All Production Primes:} Exact $\Dff = \alpha + 1$ triggers across every tested prime and exponent: $\Dff = 4$ for $\alpha=3$ ($\mathrm{def}(4) = 2$ at $R=2$ and $\mathrm{def}(4) = 3$ at $R=3$, matching exact $R$ independent Flystel syzygies, growing to $\mathrm{def}(8) = 96$ at $R=3$); $\Dff = 6$ for $\alpha=5$ (Mersenne-31 and BN254); and $\Dff = 8$ for $\alpha=7$ (BabyBear and Goldilocks).
+  \item \textbf{$9/9$ Exact Prime-Sparsity and Linear-Layer Invariance Assertions Passed:} Degree-by-degree rank profiles are $100\%$ identical between NTT-sparse production primes and matched random primes across $31$-, $64$-, and $254$-bit fields, and between Poseidon2 sparse $\MI$ and dense Cauchy $\ME$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Locked Module~3 Exact Homogeneous Macaulay Profiling Over Production ZK Primes, Matched Random Primes, and Weakened-MDS Positive Controls (\texttt{zk\_ao\_algebraic\_benchmark.py} v1.1.0; $9/9$ NTT-vs.-Random and $\MI$-vs.-Cauchy invariance assertions pass identically). Tag: \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]}.}
+\label{tab:macaulay_prof}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccccccl@{}}
+\toprule
+\textbf{Primitive} & \textbf{Prime} & $\alpha$ & $R$ & $n$ & $\Dsemi$ & $D_{\max}$ & Cols & $\Dff$ & Rank Deficiency $\mathrm{def}(D)$ (Time) \\
+\midrule
+\texttt{Poseidon2\_MI}     & KoalaBear-31b  & 3 & 2 & 3 &  7 &  8 &   45 & None & $0$ ($2.5\text{ ms}$) \\
+\texttt{Poseidon2\_MI}     & Rand-31b-a3    & 3 & 2 & 3 &  7 &  8 &   45 & None & $0$ ($1.9\text{ ms}$, exact match) \\
+\texttt{Poseidon2\_Cauchy} & KoalaBear-31b  & 3 & 2 & 3 &  7 &  8 &   45 & None & $0$ ($2.0\text{ ms}$, exact match) \\
+\texttt{Poseidon2\_WEAK}   & KoalaBear-31b  & 3 & 2 & 3 &  7 &  8 &   45 & \textbf{3} & \textbf{3:1, 4:3, 5:6, 6:8, 7:9, 8:9} ($1.5\text{ ms}$) \\
+\texttt{Poseidon2\_MI}     & KoalaBear-31b  & 3 & 3 & 4 &  9 &  9 &  220 & None & $0$ ($8.7\text{ ms}$; Rand-31b exact) \\
+\texttt{Poseidon2\_WEAK}   & KoalaBear-31b  & 3 & 3 & 4 &  9 &  9 &  220 & \textbf{3} & \textbf{3:1, 4:4, 5:10, ..., 9:27} ($6.5\text{ ms}$) \\
+\texttt{Poseidon2\_MI}     & BN254-254b     & 5 & 2 & 3 & 13 & 11 &   78 & None & $0$ ($39.0\text{ ms}$; M31/Rand-254b exact) \\
+\texttt{Poseidon2\_MI}     & Goldilocks-64b & 7 & 2 & 3 & 19 & 13 &  105 & None & $0$ ($3.0\text{ ms}$; BB/Rand-64b exact) \\
+\midrule
+\texttt{RescuePrime}       & KoalaBear-31b  & 3 & 2 & 4 &  9 &  9 &  220 & None & $0$ ($12.1\text{ ms}$; Rand-31b exact) \\
+\texttt{RescuePrime}       & KoalaBear-31b  & 3 & 3 & 6 & 13 &  8 & 1287 & None & $0$ ($46.5\text{ ms}$) \\
+\texttt{RescuePrime}       & BN254-254b     & 5 & 1 & 2 &  9 & 10 &   11 & None & $0$ ($7.8\text{ ms}$; M31/Rand-254b exact) \\
+\texttt{RescuePrime}       & Goldilocks-64b & 7 & 1 & 2 & 13 & 14 &   15 & None & $0$ ($1.1\text{ ms}$) \\
+\midrule
+\texttt{Anemoi\_l1\_PHT}   & KoalaBear-31b  & 3 & 2 & 4 &  7 &  8 &  165 & \textbf{4} & \textbf{4:2, 5:6, 6:10, 7:12, 8:13} ($9.8\text{ ms}$; Rand exact) \\
+\texttt{Anemoi\_l1\_PHT}   & KoalaBear-31b  & 3 & 3 & 6 & 10 &  8 & 1287 & \textbf{4} & \textbf{4:3, 5:15, 6:39, 7:69, 8:96} ($78.7\text{ ms}$) \\
+\texttt{Anemoi\_l1\_PHT}   & BN254-254b     & 5 & 2 & 4 & 11 &  8 &  165 & \textbf{6} & \textbf{6:2, 7:6, 8:10} ($64.6\text{ ms}$; M31/Rand exact) \\
+\texttt{Anemoi\_l1\_PHT}   & Goldilocks-64b & 7 & 2 & 4 & 15 &  9 &  220 & \textbf{8} & \textbf{8:2, 9:6} ($14.8\text{ ms}$; BB/Rand exact) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Live \texorpdfstring{\emph{Skipping Class} $t=12$}{Skipping Class t=12} Countermeasure Test and Subgroup Integral Caveat}
+Table~\ref{tab:skip_integral} empirically verifies both the Merz--Rodriguez Garcia $t=12$ Poseidon2 external-matrix countermeasure~\cite{Merz2026SkippingClass} and the Beyne et al.\ multiplicative-subgroup integral boundary~\cite{Beyne2020Oddity}. For CICO-4 on $t=12$ Poseidon2 (Eq.~7 of~\cite{Merz2026SkippingClass}), solving the exact $4\times 4$ linear system $3M_4 U_0^{(0)} = -(C_0^{(0)}+C_1^{(0)})$ under standard $\ME = P_3 \otimes M_4$ yields an exact $(1, [1]^4)$ round skip on $500/500$ random inputs $X^{(0)} \in \Fp^4$ (output blocks $0,1$ satisfy $Y_0^{(1)} + Y_1^{(1)} = 0$ and block~$2$ remains strictly constant; exact algebraic joint nullity $= 4$) over both Goldilocks-64b ($\alpha=7$) and KoalaBear-31b ($\alpha=3$). Replacing $\ME$ with the zero-overhead tensor transpose $\MEbar = M_4 \otimes P_3$ (\cite{Merz2026SkippingClass} Sec.~6) drops exact skips to $0/500$ and collapses algebraic joint nullity from $4 \to 0$. In Panel~B, KoalaBear's high $2$-adic valuation $v_2(p-1)=24$ exposes an exact order-$256$ multiplicative subgroup $\mathbb{G}$ yielding zero-sum distinguishers ($\sum_{x\in\mathbb{G}} F(x) - 256 F(0) \equiv 0 \pmod p$) across $R_P \in \{2,3,4\}$ ($\deg = 27, 81, 243 < 256$) before vanishing at $R_P=5$ ($\deg = 729 \ge 256$, residual $249{,}161{,}848$), whereas \texttt{Rand\_31b\_a3} has $v_2(p-1)=1$ (max $2$-subgroup order $2$), cleanly delimiting Theorem~\ref{thm:prime_invariance}.
+
+\begin{table}[htbp]
+\centering
+\caption{Locked Module~3--4 Diagnostics: Live $t=12$ \emph{Skipping Class} Matrix Countermeasure~\cite{Merz2026SkippingClass} (Panel~A) and Beyne et al.~\cite{Beyne2020Oddity} Multiplicative-Subgroup Integral Caveat on KoalaBear-31b vs.\ Random Prime (Panel~B).}
+\label{tab:skip_integral}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Panel A: Live $t=12$ CICO-4 Round-Skip Test ($500$ Random $X^{(0)} \in \Fp^4$ Trials, Exact Joint Nullity)}} \\
+\midrule
+Production Field & $\alpha$ & $\ME{=}P_3{\otimes}M_4$ Inv. & $\ME$ Const.\ Blk~2 & $\ME$ Nullity & $\MEbar{=}M_4{\otimes}P_3$ Inv. & $\MEbar$ Nullity \\
+\midrule
+Goldilocks-64b & $7$ & $500/500$ & $500/500$ & \textbf{4} & $0/500$ & \textbf{0} (blocked) \\
+KoalaBear-31b  & $3$ & $500/500$ & $500/500$ & \textbf{4} & $0/500$ & \textbf{0} (blocked) \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Panel B: Multiplicative-Subgroup Integral Test ($|\mathbb{G}|=256$ on KoalaBear $v_2(p{-}1)=24$ vs.\ Rand-31b $v_2=1$)}} \\
+\midrule
+Field & $|\mathbb{G}|$ & $R_P$ & Degree $3^{R_P+1}$ & $\deg < |\mathbb{G}|$? & Residual $\bmod p$ & Zero-Sum? \\
+\midrule
+KoalaBear-31b & $256$ & $2$ & $27$  & Yes & $0$               & \textbf{True} \\
+KoalaBear-31b & $256$ & $3$ & $81$  & Yes & $0$               & \textbf{True} \\
+KoalaBear-31b & $256$ & $4$ & $243$ & Yes & $0$               & \textbf{True} \\
+KoalaBear-31b & $256$ & $5$ & $729$ & No  & $249{,}161{,}848$ & False \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Test 4: Univariate CICO GCD Scaling and Positive Control}
+Figure~\ref{fig:test4_scaling} plots the Test~4 scaling benchmarks with $1{,}000$-resample deterministic bootstrap 95\% confidence intervals. Across $\log_2 p \in \{31, 64, 128, 254\}$ at fixed degree $d = 25$ (Poseidon2 $\alpha=5, R_P=1$), median $\gcd(F(X), X^p - X)$ time increases gently from $29.90\text{ ms}$ (Mersenne-31) to $62.69\text{ ms}$ ($64$-bit), $150.88\text{ ms}$ ($128$-bit), and $402.24\text{ ms}$ (BN254), fitting polynomial scaling $t \propto (\log_2 p)^\gamma$ with $\gamma = 1.238\,[1.021, 1.431]$ and exponential slope $\alpha_{\mathrm{exp}} = 0.01605\,[0.01123, 0.03236] \ll 0.50$. By contrast, sweeping $R_P \in \{1, 2, 3, 4\}$ on KoalaBear-31b ($\alpha=3$) drives sound \texttt{Poseidon2\_MI} degree exponentially as $3^{R_P+1} \in \{9, 27, 81, 243\}$ ($3.14 \to 1523.62\text{ ms}$, polynomial-in-degree slope $\beta = 1.883\,[1.743, 1.946]$ matching quadratic schoolbook polynomial arithmetic), whereas the invariant-subspace positive control (\texttt{WeakSubspace} preserving $(0,1,-1)^T$) collapses flat to degree $3$ ($\sim 0.55\text{ ms}$) across all $R_P$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=plot1,
+  width=0.43\textwidth,
+  height=4.6cm,
+  xlabel={$\log_2(\log_2 p)$ (bits, fixed $\deg = 25$)},
+  ylabel={$\log_2 t_{\mathrm{GCD}}$ (s)},
+  xmin=4.7, xmax=8.2,
+  ymin=-5.4, ymax=-1.0,
+  grid=major,
+  legend pos=north west,
+  legend style={font=\scriptsize, cells={anchor=west}},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title={(a) Prime-Size Scaling (Poly in $\log p$)},
+  title style={font=\footnotesize\bfseries}
+]
+\addplot[color=blue!70!black, mark=*, thick] coordinates {
+  (4.954,-5.064) (6.000,-3.996) (7.000,-2.728) (7.989,-1.314)
+};
+\addlegendentry{Poseidon2 ($\alpha=5$)}
+\addplot[color=black, dashed, thick, domain=4.9:8.05] {1.238*x - 11.27};
+\addlegendentry{$\gamma = 1.238\,[1.02,1.43]$}
+\end{axis}
+
+\begin{axis}[
+  name=plot2,
+  at={(plot1.east)}, anchor=west, xshift=1.25cm,
+  width=0.43\textwidth,
+  height=4.6cm,
+  xlabel={Internal Rounds $R_P$ (KoalaBear-31b, $\alpha=3$)},
+  ylabel={$\log_2 t_{\mathrm{GCD}}$ (s)},
+  xmin=0.8, xmax=4.2,
+  ymin=-11.6, ymax=1.2,
+  grid=major,
+  legend pos=north west,
+  legend style={font=\scriptsize, cells={anchor=west}},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title={(b) Round Scaling vs.\ Subspace Collapse},
+  title style={font=\footnotesize\bfseries}
+]
+\addplot[color=red!70!black, mark=square*, thick] coordinates {
+  (1,-8.315) (2,-5.552) (3,-2.468) (4,0.608)
+};
+\addlegendentry{Sound $\MI$ ($\deg=3^{R_P+1}$)}
+\addplot[color=green!50!black, mark=triangle*, thick, dashed] coordinates {
+  (1,-10.91) (2,-10.83) (3,-10.23) (4,-10.78)
+};
+\addlegendentry{WeakSubspace ($\deg\equiv 3$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Locked Test~4 Univariate CICO GCD Scaling Benchmarks (\texttt{zk\_ao\_\allowbreak algebraic\_\allowbreak benchmark.py} v1.1.0). Left: polynomial scaling in $\log_2 p$ across $31$--$254$-bit primes. Right: exponential round growth on sound \texttt{Poseidon2\_MI} ($\beta = 1.883\,[1.743, 1.946]$ in degree $d$) contrasted against flat degree-$3$ collapse on the \texttt{WeakSubspace} positive control.}
+\label{fig:test4_scaling}
+\end{figure}
+
+% =============================================================================
+\section[Live Bounty-Frontier End-to-End CICO Root Recovery (Track 1C)]{Live Bounty-Frontier End-to-End CICO Root Recovery\\(Track 1C)}
+\label{sec:track1c}
+% =============================================================================
+
+While Section~\ref{sec:track1b} establishes structural invariance and artifact boundaries via $R \le 4$ rank diagnostics, real cryptanalytic engineering requires pushing end-to-end root recovery right up to the local workstation hardware frontier ($8$ logical cores, $1.8\text{ GiB}$ container RAM, $0$ swap). We engineered a standalone C++17/OpenMP solver suite (\texttt{zk\_ao\_bounty\_solver.py} v1.0.0, SHA-256 prefix \texttt{044df3d5ffd7ee39}, pure ASCII, $\mathrm{PeakRSS} = 346.7\text{ MB}$ across all four locked CLI sweeps) implementing three live engines---Engine~A (Anemoi FreeLunch CICO-1), Engine~B1 (full-width $t=16$ Poseidon2 CICO-1), and Engine~B2 (full-width $t=16$ Poseidon2 bivariate CICO-2)---with $100\%$ independent pure-Python forward-permutation verification on every recovered root.
+
+\subsection{Engine A: Anemoi \texorpdfstring{($l=1$)}{(l=1)} FreeLunch Frontier, \texorpdfstring{\texttt{G\_SHIFT} \matGen{}}{G\_SHIFT matGen} Breakthrough, and Subideal Overhead}
+Implementing Bariant et al.'s~\cite{Bariant2024FreeLunch} (Def.~14--15, Eq.~8--9, Prop.~7--8, Lemmas~1--2, App.~G) verbatim FreeLunch pipeline over KoalaBear-31b ($p = 2^{31}-2^{24}+1$, $a=3$), we eliminate hash-table and repeated multivariate division overhead in \sysGen{} and \matGen{} by working directly inside the quotient ring $R/\langle p_1,\dots,p_r\rangle$ represented as $D_H = \alpha^r$ univariate polynomials in $x_0$:
+\begin{itemize}
+  \item \textbf{Dense Quotient-Ring \texttt{G\_SHIFT} Reduction:} Precomputing $G_{\mathrm{shift}}[h] = \phi_h \cdot g_{\mathrm{tail}} \bmod \langle p_1,\dots,p_r\rangle$ incrementally via single-variable shifts $\phi_h \mapsto x_i \phi_h$ allows each normal form $\mathrm{NF}(x_0^u \phi_h)$ to reduce monotonically by degree in $x_0$, substituting $\mathrm{NF}[h']$ for $h' < h$ and $G_{\mathrm{shift}}[h']$ for $h' \ge h$.
+  \item \textbf{$4$-Way Blocked Barrett64 NTT \polyDet{}:} Evaluating $A(x_0) = x_0^u I_{D_H} + \sum_{k=0}^{u-1} x_0^k M_k$ across KoalaBear's radix-2 NTT subgroup ($N_{\mathrm{NTT}} > D_I$) with $4$-way lazy $64$-bit accumulation ($(p-1) + 4(p-1)^2 < 2^{64}$, $128$-bit Barrett reduction) computes exact scalar determinants in parallel across $8$ cores, followed by inverse NTT and Frobenius GCD + Cantor--Zassenhaus \uniSol{}.
+\end{itemize}
+
+Table~\ref{tab:engine_a_frontier} locks the complete Engine~A frontier (\texttt{--engine a}, $59.56\text{ s}$ total). For $\alpha=3$, full end-to-end root recovery succeeds through $r=5$ ($D_H = 243, D_I = 6{,}075$, \matGen{} $0.2436\text{ s}$, \polyDet{} $31.60\text{ s}$, verified CICO-1 root $x_0^* = 70{,}886{,}591$); for $\alpha=5$, full recovery succeeds through $r=3$ ($D_H = 125, D_I = 875$, $0.66\text{ s}$, verified root $1{,}083{,}872{,}437$). Crucially, at $r=6$ ($\alpha=3$, $D_H = 729, u = 43, D_I = 31{,}347$), our quotient-ring \texttt{G\_SHIFT} engine completes live \sysGen{} in $0.0519\text{ s}$ ($48.6\times$ faster than Bariant et al.\ Table~7's $2.52\text{ s}$ in Magma~\cite{Bariant2024FreeLunch}) and live \matGen{} in $3.1290\text{ s}$ ($679.8\times$ faster than Table~7's $2{,}127\text{ s}$) using only $103.52\text{ MB}$ of matrix RAM ($27.7\times$ smaller than Table~7's $2{,}863\text{ MB}$, $\mathrm{PeakRSS} = 346.7\text{ MB}$). Thus \texttt{G\_SHIFT} breaks the \matGen{} bottleneck locally through $r=6$, shifting the workstation wall onto NTT evaluation-interpolation \polyDet{} ($3{,}299.7\text{ s}$ projected from $32$ live determinant samples in $3.22\text{ s}$).
+
+\paragraph{Multi-Seed Subideal Spurious-Root Filtering Overhead.}
+Because Anemoi's FreeLunch ideal $I_A = \langle p_1,\dots,p_r,g^*\rangle$ is a strict subideal of $\langle P_G\rangle$ (introduced by the $x_i^{k_i}$ multipliers in Def.~15 of~\cite{Bariant2024FreeLunch}), spurious $x_i=0$ branches contribute extra $\Fp$-roots to $\det(A(x_0))$ that must be filtered via forward permutation checks. Across $80$ independent random seeds (Table~\ref{tab:engine_a_frontier}, Panel~B), only $64/231 = 27.7\%$ ($95\%$ Wilson CI $[22.3\%, 33.8\%]$) of extracted $\Fp$-roots are genuine CICO-1 solutions---consistently below the naive ideal-degree ratio $(\alpha+2)^r/D_I$ ($0.392$--$0.556$)---while $39/80 = 48.8\%$ ($[38.1\%, 59.5\%]$) of seeds yield at least one genuine CICO-1 root.
+
+\begin{table}[htbp]
+\centering
+\caption{Locked Track~1C Engine~A Anemoi ($l=1$, KoalaBear-31b) FreeLunch Frontier (\texttt{zk\_ao\_bounty\_solver.py} v1.0.0, \texttt{--engine a}, $59.56\text{ s}$, $\mathrm{PeakRSS} = 346.7\text{ MB}$). Projected \polyDet{} times (*) on $r=6$ ($\alpha=3$) and $r=4$ ($\alpha=5$) scale linearly from $32$ live blocked-Barrett determinant evaluations on the generated $M_{\mathrm{poly}}$. Tag: \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]}.}
+\label{tab:engine_a_frontier}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrrrrl@{}}
+\toprule
+\multicolumn{11}{@{}l}{\textbf{Panel A: End-to-End FreeLunch CICO-1 Root Recovery \& Live \matGen{} Frontier Probes}} \\
+\midrule
+Mode / Instance & $u$ & $D_H$ & $D_I$ & \sysGen{} & \matGen{} & \polyDet{} & \uniSol{} & Mat.\ RAM & Roots (G/T) & Verified $x_0^*$ \\
+\midrule
+FULL ($\alpha{=}3, r{=}2$)  &  5 &   9 &    45 & $0.0001\text{ s}$ & $0.0002\text{ s}$ & $0.0036\text{ s}$  & $0.0004\text{ s}$ & $0.00\text{ MB}$  & $1/3$ & $1{,}399{,}366{,}883$ \\
+FULL ($\alpha{=}3, r{=}3$)  &  9 &  27 &   243 & $0.0003\text{ s}$ & $0.0012\text{ s}$ & $0.0009\text{ s}$  & $0.0051\text{ s}$ & $0.05\text{ MB}$  & $0/2$ & \emph{(2 spurious)} \\
+FULL ($\alpha{=}3, r{=}4$)  & 15 &  81 &  1215 & $0.0008\text{ s}$ & $0.0147\text{ s}$ & $0.3100\text{ s}$  & $0.0415\text{ s}$ & $0.58\text{ MB}$  & $1/2$ & $2{,}128{,}180{,}996$ \\
+FULL ($\alpha{=}3, r{=}5$)  & 25 & 243 &  6075 & $0.0047\text{ s}$ & $0.2436\text{ s}$ & $31.5965\text{ s}$ & $0.2687\text{ s}$ & $7.46\text{ MB}$  & $1/3$ & \textbf{$70{,}886{,}591$} \\
+PROBE ($\alpha{=}3, r{=}6$) & 43 & 729 & 31347 & \textbf{$0.0519\text{ s}$} & \textbf{$3.1290\text{ s}$} & $3299.7\text{ s}^*$ & --- & \textbf{$103.52\text{ MB}$} & live & $32$-pt: $3.22\text{ s}$ \\
+FULL ($\alpha{=}5, r{=}2$)  &  5 &  25 &   125 & $0.0001\text{ s}$ & $0.0003\text{ s}$ & $0.0003\text{ s}$  & $0.0021\text{ s}$ & $0.03\text{ MB}$  & $0/6$ & \emph{(6 spurious)} \\
+FULL ($\alpha{=}5, r{=}3$)  &  7 & 125 &   875 & $0.0002\text{ s}$ & $0.0077\text{ s}$ & $0.4590\text{ s}$  & $0.1957\text{ s}$ & $0.90\text{ MB}$  & $1/3$ & \textbf{$1{,}083{,}872{,}437$} \\
+PROBE ($\alpha{=}5, r{=}4$) & 11 & 625 &  6875 & $0.0025\text{ s}$ & $0.4760\text{ s}$ & $399.6\text{ s}^*$  & --- & $28.34\text{ MB}$ & live & $32$-pt: $1.56\text{ s}$ \\
+\midrule
+\multicolumn{11}{@{}l}{\textbf{Panel B: Multi-Seed Subideal Spurious-Root Filtering Audit ($80$ Independent Seeds, $95\%$ Wilson CIs)}} \\
+\midrule
+Sweep & Seeds & Tot.\ & Gen.\ & \multicolumn{3}{c}{Genuine Rate $[95\%\text{ Wilson CI}]$} & \multicolumn{2}{c}{$(\alpha{+}2)^r/D_I$} & \multicolumn{2}{c}{Seed Hit Rate $[95\%\text{ CI}]$} \\
+\midrule
+$\alpha{=}3, r{=}2$ & 25 &  40 & 14 & \multicolumn{3}{c}{$0.350\,[0.221, 0.505]$} & \multicolumn{2}{c}{$0.556$} & \multicolumn{2}{c}{$10/25$ ($0.40\,[0.23, 0.59]$)} \\
+$\alpha{=}3, r{=}3$ & 25 &  73 & 17 & \multicolumn{3}{c}{$0.233\,[0.151, 0.342]$} & \multicolumn{2}{c}{$0.514$} & \multicolumn{2}{c}{$11/25$ ($0.44\,[0.27, 0.63]$)} \\
+$\alpha{=}3, r{=}4$ & 10 &  48 & 14 & \multicolumn{3}{c}{$0.292\,[0.182, 0.432]$} & \multicolumn{2}{c}{$0.514$} & \multicolumn{2}{c}{$7/10$ ($0.70\,[0.40, 0.89]$)} \\
+$\alpha{=}5, r{=}2$ & 20 &  70 & 19 & \multicolumn{3}{c}{$0.271\,[0.181, 0.385]$} & \multicolumn{2}{c}{$0.392$} & \multicolumn{2}{c}{$11/20$ ($0.55\,[0.34, 0.74]$)} \\
+\textbf{Pooled}     & \textbf{80} & \textbf{231} & \textbf{64} & \multicolumn{3}{c}{\textbf{$0.277\,[0.223, 0.338]$}} & \multicolumn{2}{c}{---} & \multicolumn{2}{c}{\textbf{$39/80$ ($0.488\,[0.381, 0.595]$)}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Engine B1: Full-Width \texorpdfstring{$t=16$}{t=16} Poseidon2 CICO-1 Bounty Root Recovery \texorpdfstring{($8$--$16$}{(8--16} Rounds)}
+Implementing Merz and Rodriguez Garcia's~\cite{Merz2026SkippingClass} (Sec.~2.2, Fig.~1, Sec.~3.2, Lemma~3.2) exact $((3,2),[1])$ round skip for full-width $t=16$ Poseidon2 ($R_F=6$, i.e., $R_f=3$ initial and trailing external rounds), we eliminate Rounds~$0$ and~$1$ in closed form and solve the coupled CICO-1 input constraint ($U_{3,3}^{(0)} = 0$) and Round-2 coordinate-0 constraint via parallel $O(d \log d)$ geometric-progression resultant interpolation in $b_3$ ($0.0035\text{ s}$ on KoalaBear-31b with $\deg(R_{b_3}) = 54$; $0.0323\text{ s}$ on Mersenne31-31b with $\deg(R_{b_3}) = 500$). Because this skips all $3$ initial external rounds plus $2$ internal rounds ($I_0, I_1$), every state coordinate entering $I_2$ is an exact degree-$1$ affine function of $x$, collapsing the output degree from $\alpha^{6+R_P}$ down to $\alpha^{R_P+1}$ ($243\times$ drop for $\alpha=3$; $3{,}125\times$ drop for $\alpha=5$).
+
+For Mersenne-31 ($p = 2^{31}-1$, non-NTT), Engine~B1 combines fast $3$-prime NTT-CRT polynomial arithmetic, $O(d \log d)$ geometric-progression chirp-Z interpolation, and a pure-squaring Frobenius identity $x^{2^{31}} - x^2 \equiv x(x^p - x) \pmod{F(x)}$ requiring only $31$ modular polynomial squarings. Table~\ref{tab:engine_b1_cico1} locks both suites (\texttt{--engine b1-kb}, $102.04\text{ s}$; \texttt{--engine b1-m31}, $12.06\text{ s}$):
+\begin{itemize}
+  \item \textbf{KoalaBear-31b ($\alpha=3, t=16, R_F=6$):} Recovers $3$ independent forward-verified CICO-1 solutions through \textbf{$16$ total rounds} ($R_P=10$, $\deg = 177{,}147$ vs.\ naive $3^{16} = 4.30\times 10^7$) in $89.24\text{ s}$ ($x^* \in \{471{,}955{,}978,\; 1{,}860{,}418{,}964,\dots\}$) and $3$ roots at $15$ rounds in $10.68\text{ s}$.
+  \item \textbf{Mersenne31-31b ($\alpha=5, t=16, R_F=6$):} Solves the exact Ethereum Poseidon Initiative $(R_F=6, R_P=4)$ permutation structure for CICO-1 in $0.17\text{ s}$ ($2$ verified roots), pushes to $11$ rounds in $0.79\text{ s}$ ($2$ roots), and recovers $2$ verified roots at \textbf{$12$ total rounds} ($R_P=6$, $\deg = 78{,}125$ vs.\ naive $5^{12} = 2.44\times 10^8$) in $10.87\text{ s}$.
+  \item \textbf{Live Countermeasure Verification:} On both fields, replacing $\ME = P_4 \otimes M_4$ with $\MEbar = M_4 \otimes P_4$~\cite{Merz2026SkippingClass} (Sec.~6) immediately destroys degree-$1$ linearity at $I_2$ (\texttt{skip\_blocked = True}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Locked Track~1C Engine~B1 Full-Width $t=16$ Poseidon2 CICO-1 $((3,2),[1])$ Root-Recovery Frontier (\texttt{zk\_ao\_\allowbreak bounty\_\allowbreak solver.py} v1.0.0, \texttt{--engine b1-kb} \& \texttt{--engine b1-m31}). Every recovered root $x^*$ is inverted through $E_2^{-1}\circ E_1^{-1}\circ E_0^{-1}$ and verified via pure-Python forward \texttt{poseidon2\_t16\_fwd(inp)[15] == 0} with \texttt{inp[15] == 0}. Tag: \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]}.}
+\label{tab:engine_b1_cico1}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcrrrrrl@{}}
+\toprule
+\textbf{Field ($\alpha$)} & $(R_F, R_P)$ (Tot) & Deg (Drop) & \texttt{eval} (s) & \texttt{interp} (s) & \uniSol{} (s) & Roots & Verified $x^*$ (sample) \\
+\midrule
+KoalaBear ($\alpha{=}3$)  & $(6, 2)$ ($8\text{ r}$)  & $27$ ($243\times$)       & $0.0005$ & $0.0000$ & $0.0002$  & $1$ & $1{,}380{,}760{,}069$ \\
+KoalaBear ($\alpha{=}3$)  & $(6, 4)$ ($10\text{ r}$) & $243$ ($243\times$)      & $0.0000$ & $0.0000$ & $0.0053$  & $0$ & \emph{(0 roots on seed 0)} \\
+KoalaBear ($\alpha{=}3$)  & $(6, 6)$ ($12\text{ r}$) & $2{,}187$ ($243\times$)  & $0.0007$ & $0.0002$ & $0.1076$  & $0$ & \emph{(0 roots on seed 0)} \\
+KoalaBear ($\alpha{=}3$)  & $(6, 8)$ ($14\text{ r}$) & $19{,}683$ ($243\times$) & $0.0046$ & $0.0018$ & $1.8670$  & $0$ & \emph{(0 roots on seed 0)} \\
+KoalaBear ($\alpha{=}3$)  & $(6, 9)$ ($15\text{ r}$) & $59{,}049$ ($243\times$) & $0.0094$ & $0.0049$ & $10.6676$ & \textbf{$3$} & $1{,}398{,}549{,}222,\; 178{,}438{,}943$ \\
+KoalaBear ($\alpha{=}3$)  & $(6, 10)$ ($16\text{ r}$)& \textbf{$177{,}147$} ($243\times$) & $0.0428$ & $0.0322$ & \textbf{$89.1672$} & \textbf{$3$} & \textbf{$471{,}955{,}978,\; 1{,}860{,}418{,}964$} \\
+\midrule
+Mersenne31 ($\alpha{=}5$) & $(6, 2)$ ($8\text{ r}$)  & $125$ ($3{,}125\times$)    & $0.0006$ & $0.0004$ & $0.0058$  & $0$ & \emph{(0 roots on seed 0)} \\
+Mersenne31 ($\alpha{=}5$) & $(6, 3)$ ($9\text{ r}$)  & $625$ ($3{,}125\times$)    & $0.0001$ & $0.0015$ & $0.0470$  & $0$ & \emph{(0 roots on seed 0)} \\
+Mersenne31 ($\alpha{=}5$) & \textbf{$(6, 4)$} ($10\text{ r}$) & $3{,}125$ ($3{,}125\times$)  & $0.0010$ & $0.0060$ & \textbf{$0.1635$}  & \textbf{$2$} & \textbf{$886{,}135{,}556,\; 210{,}580{,}396$} \\
+Mersenne31 ($\alpha{=}5$) & $(6, 5)$ ($11\text{ r}$) & $15{,}625$ ($3{,}125\times$) & $0.0036$ & $0.0239$ & $0.7636$  & \textbf{$2$} & $2{,}063{,}067{,}335,\; 1{,}862{,}920{,}835$ \\
+Mersenne31 ($\alpha{=}5$) & \textbf{$(6, 6)$} ($12\text{ r}$) & \textbf{$78{,}125$} ($3{,}125\times$) & $0.0165$ & $0.2371$ & \textbf{$10.6152$} & \textbf{$2$} & \textbf{$1{,}511{,}867{,}466,\; 988{,}248{,}443$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Engine B2: Full-Width \texorpdfstring{$t=16$}{t=16} Poseidon2 Bivariate CICO-2 Resultant Solver \texorpdfstring{($8$--$11$}{(8--11} Rounds)}
+Moving from univariate CICO-1 to bivariate CICO-2 (\texttt{inp[14]=inp[15]=0}, \texttt{out[14]=out[15]=0}) directly exercises the Ethereum Poseidon Initiative bounty setting~\cite{Merz2026SkippingClass} (App.~B). Whereas Merz and Rodriguez Garcia solved their $7$-equation $R_F=6$ parametrization by exhaustively scanning $2^{31}$ values of $b_1$ ($5.5\text{ h}$ on $64$ cores for $\alpha=5$), for $\alpha=3$ we derive an exact algebraic elimination that solves the parametrization in milliseconds:
+
+\begin{proposition}[Exact Cubic Elimination and $27\times 27$ Multiplication-Matrix Parametrization for $t=16, \alpha=3$ CICO-2 \texttt{[DERIVED]}]
+\label{prop:cico2_mulmat}
+For $t=16, \alpha=3$ Poseidon2 under the \emph{Skipping Class} input ansatz $(U_0^{(0)}, U_1^{(0)}+X, -X, U_3^{(0)})$ with $U_3^{(0)} = (7\mu - 6\lambda, 4\lambda - 5\mu, 0, 0)^T$~\cite{Merz2026SkippingClass} (App.~B), let $K_1 = -\frac{1}{2}M_4^{-1}(C_1^{(1)} + C_2^{(1)})$, $u_j = w_j^3$, $v_j^3 = K_{1,j} - u_j$, and $c_j(\mu) = 4v_j - w_j$ ($j \in \{1,2,3\}$, affine in $\mu$ once $w_0$ fixes $\lambda$). Eliminating $(w_j, v_j)$ yields three exact monic-leading-constant cubics in $u_j$:
+\begin{equation}
+  Q_j(u_j; \mu) \equiv \big(64 K_{1,j} - 65 u_j - c_j(\mu)^3\big)^3 - \big(12 c_j(\mu)\big)^3 u_j\big(K_{1,j} - u_j\big) = 0,
+  \label{eq:cubic_elim}
+\end{equation}
+whose $u_j^3$ coefficient is the field-independent constant $-274{,}625$. Consequently, the joint elimination of $(u_1, u_2, u_3)$ with the quadratic Round-2 constraint $p_3(u_1, u_2, u_3) = 0$ equals the determinant of the $27\times 27$ multiplication matrix $M_{p_3}(\mu)$ on $\Fp[u_1,u_2,u_3]/\langle Q_1, Q_2, Q_3\rangle$ (exact degree $\deg_\mu R = 162$), recovering valid $((3,2),[1,6])$ parametrizations in milliseconds via $512$-point NTT interpolation without exhaustive search.
+\end{proposition}
+
+\begin{proof}
+Cubing $c_j = 4v_j - w_j$ gives $c_j^3 = 64v_j^3 - w_j^3 - 12 w_j v_j (4v_j - w_j) = 64(K_{1,j} - u_j) - u_j - 12 c_j w_j v_j$, so $12 c_j w_j v_j = 64 K_{1,j} - 65 u_j - c_j^3$. Cubing both sides and substituting $(w_j v_j)^3 = u_j(K_{1,j} - u_j)$ yields Eq.~\eqref{eq:cubic_elim} identically (verified in SymPy; leading term $-65^3 u_j^3 = -274{,}625 u_j^3$). Because $\Fp[u_1,u_2,u_3]/\langle Q_1,Q_2,Q_3\rangle$ is a free $27$-dimensional algebra with tensor basis $\{u_1^{e_1} u_2^{e_2} u_3^{e_3}\}_{0 \le e_i \le 2}$, $\det M_{p_3}(\mu) = 0$ is necessary and sufficient for a common root $(u_1, u_2, u_3)$ over $\Fpbar$.
+\end{proof}
+
+Engine~B2 (\texttt{--engine b2}, $30.98\text{ s}$) executes two complementary CICO-2 families over KoalaBear-31b ($\alpha=3$) via $8$-core parallel univariate resultant interpolation $R(y) = \mathrm{Res}_x(F_0(x,y), F_1(x,y))$, inverse NTT, Cantor--Zassenhaus in $y$, and $\gcd(F_0(x,y^*), F_1(x,y^*))$ back-substitution (Table~\ref{tab:engine_b2_cico2}):
+\begin{enumerate}
+  \item \textbf{Case~I ($R_F=4$, $((2,4),[1,1]) + I_4$-$y$-decoupled):} Solving $2$ linear constraints on $z = M_4 X^{(2)}$ skips $I_0,\dots,I_3$, and choosing $v_y$ in the $I_4$ kernel decouples $y$ through $I_4$, yielding exact resultant degree $\deg_y(\mathrm{Res}_x) = 3^{R_P}$ ($81, 243, 729, 2{,}187$) and recovering $3$ forward-verified \textbf{$11$-round} CICO-2 solutions at $(R_F=4, R_P=7)$ in $0.85\text{ s}$.
+  \item \textbf{Case~II ($R_F=6$, $((3,2),[1,6])$ via Proposition~\ref{prop:cico2_mulmat}):} Generates $6$ distinct parametrizations in $0.6000\text{ s}$ (exact $\deg_\mu R = 162$; countermeasure $\MEbar = M_4 \otimes P_4$ confirmed to block the skip live) and recovers forward-verified CICO-2 solutions through $(R_F=6, R_P=4)$---\textbf{$10$ total rounds}, matching Ethereum's CICO-2 bounty round count---in $19.01\text{ s}$ ($2$ verified pairs: $(283{,}072{,}850,\; 582{,}012{,}665)$ and $(844{,}485{,}753,\; 1{,}546{,}507{,}916)$).
+\end{enumerate}
+
+\begin{remark}[Generalized Exact Resultant-Degree Law Unifying~\cite{Merz2026SkippingClass} Appendix~B]
+Across all Case~II runs ($R_P \in \{2,3,4\}$), the exact interpolated resultant degree satisfies $\deg_y(\mathrm{Res}_x(F_0, F_1)) = (\alpha-1)\alpha^{R_P+5}$ ($2\cdot 3^7 = 4{,}374$, $2\cdot 3^8 = 13{,}122$, $2\cdot 3^9 = 39{,}366$). Setting $(\alpha=5, R_P=4)$ reproduces $4\cdot 5^9$ to the exact integer, matching Merz and Rodriguez Garcia's experimental observation in~\cite{Merz2026SkippingClass} (App.~B) and tracing the factor $(\alpha-1)$ directly to top-degree cancellation in $X_1^{(3)} + X_2^{(3)}$ entering $I_1$ at degree $\alpha - 1$ in $y$.
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Locked Track~1C Engine~B2 Full-Width $t=16$ Poseidon2 Bivariate CICO-2 Resultant Frontier over KoalaBear-31b ($\alpha=3$, \texttt{zk\_ao\_\allowbreak bounty\_\allowbreak solver.py} v1.0.0, \texttt{--engine b2}, $30.98\text{ s}$). Every recovered $(x^*, y^*)$ pair is inverted to a $16$-word input with \texttt{inp[14:16]==[0,0]} and verified via \texttt{poseidon2\_t16\_fwd(inp)[14:16]==[0,0]}. Tag: \texttt{[EMPIRICALLY VERIFIED ON PRODUCTION ZK PRIMES]}.}
+\label{tab:engine_b2_cico2}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcrrrrrrrl@{}}
+\toprule
+\textbf{Skip} & $(R_F, R_P)$ (Tot) & $\deg_x$ & $\deg_y(\mathrm{Res})$ & \texttt{eval}(s) & \texttt{int}(s) & \uniSol{}(s) & \texttt{sub}(s) & Sols & Verified $(x^*, y^*)$ (first) \\
+\midrule
+I $((2,4),[1,1])$  & $(4,4)$ ($8\text{ r}$)  &   9 & $81$ ($3^4$)         & $0.0023$ & $0.0000$ & $0.0026$ & $0.0000$ & $2$ & $(1134299593, 1845379388)$ \\
+I $((2,4),[1,1])$  & $(4,5)$ ($9\text{ r}$)  &  27 & $243$ ($3^5$)        & $0.0043$ & $0.0000$ & $0.0052$ & $0.0000$ & $1$ & $(824856591, 1226702887)$ \\
+I $((2,4),[1,1])$  & $(4,6)$ ($10\text{ r}$) &  81 & $729$ ($3^6$)        & $0.2442$ & $0.0003$ & $0.0438$ & $0.0002$ & $2$ & $(238223501, 36802035)$ \\
+I $((2,4),[1,1])$  & $(4,7)$ ($11\text{ r}$) & 243 & \textbf{$2{,}187$} ($3^7$) & $0.7520$ & $0.0002$ & $0.0963$ & $0.0008$ & \textbf{$3$} & \textbf{$(1765033255, 1806006936)$} \\
+\midrule
+II $((3,2),[1,6])$ & $(6,2)$ ($8\text{ r}$)  &  27 & $4{,}374$ ($2{\cdot}3^7$)  & $0.0327$ & $0.0004$ & $0.2794$ & $0.0001$ & $1$ & $(1664078207, 717342115)$ \\
+II $((3,2),[1,6])$ & $(6,3)$ ($9\text{ r}$)  &  81 & $13{,}122$ ($2{\cdot}3^8$) & $2.0139$ & $0.0018$ & $0.7785$ & $0.0001$ & $1$ & $(141898690, 2089677416)$ \\
+II $((3,2),[1,6])$ & \textbf{$(6,4)$} ($10\text{ r}$) & 243 & \textbf{$39{,}366$} ($2{\cdot}3^9$) & \textbf{$13.4946$} & $0.0052$ & \textbf{$5.5096$} & $0.0010$ & \textbf{$2$} & \textbf{$(283072850, 582012665)$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=f3a,
+  width=0.43\textwidth,
+  height=4.8cm,
+  xlabel={Anemoi $l=1, \alpha=3$ Rounds $r$},
+  ylabel={$\log_{10} t$ (s)},
+  xmin=2.8, xmax=6.2,
+  ymin=-3.4, ymax=4.1,
+  xtick={3,4,5,6},
+  grid=major,
+  legend pos=north west,
+  legend style={font=\scriptsize, cells={anchor=west}},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title={(a) Anemoi FreeLunch Frontier ($r=3..6$)},
+  title style={font=\footnotesize\bfseries}
+]
+\addplot[color=gray!80!black, mark=o, dashed, thick] coordinates {
+  (3,-2.000) (4,-0.469) (5,1.367) (6,3.328)
+};
+\addlegendentry{Bariant~\cite{Bariant2024FreeLunch} \matGen{}}
+\addplot[color=blue!75!black, mark=*, thick] coordinates {
+  (3,-2.921) (4,-1.833) (5,-0.613) (6,0.495)
+};
+\addlegendentry{Ours \texttt{G\_SHIFT} \matGen{}}
+\addplot[color=red!75!black, mark=square*, thick] coordinates {
+  (3,-3.046) (4,-0.509) (5,1.500) (6,3.518)
+};
+\addlegendentry{Ours NTT \polyDet{} ($r{=}6^*$)}
+\end{axis}
+
+\begin{axis}[
+  name=f3b,
+  at={(f3a.east)}, anchor=west, xshift=1.25cm,
+  width=0.43\textwidth,
+  height=4.8cm,
+  xlabel={Poseidon2 $t=16$ Total Rounds ($R_F + R_P$)},
+  ylabel={$\log_{10} t_{\mathrm{solve}}$ (s)},
+  xmin=7.6, xmax=16.4,
+  ymin=-3.5, ymax=2.4,
+  xtick={8,10,12,14,16},
+  grid=major,
+  legend pos=south east,
+  legend style={font=\scriptsize, cells={anchor=west}},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title={(b) Poseidon2 $t=16$ Live Bounty Frontier},
+  title style={font=\footnotesize\bfseries}
+]
+\addplot[color=blue!75!black, mark=*, thick] coordinates {
+  (8,-3.155) (10,-2.276) (12,-0.965) (14,0.273) (15,1.029) (16,1.951)
+};
+\addlegendentry{KB CICO-1 ($R_F{=}6$)}
+\addplot[color=orange!85!black, mark=triangle*, thick] coordinates {
+  (8,-2.167) (9,-1.313) (10,-0.768) (11,-0.102) (12,1.036)
+};
+\addlegendentry{M31 CICO-1 ($R_F{=}6$)}
+\addplot[color=green!55!black, mark=diamond*, dashed, thick] coordinates {
+  (8,-2.310) (9,-2.022) (10,-0.540) (11,-0.071)
+};
+\addlegendentry{KB CICO-2 ($R_F{=}4$)}
+\addplot[color=red!75!black, mark=square*, thick] coordinates {
+  (8,-0.505) (9,0.446) (10,1.279)
+};
+\addlegendentry{KB CICO-2 ($R_F{=}6$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Locked Track~1C Live Bounty-Frontier Timings (\texttt{zk\_ao\_\allowbreak bounty\_\allowbreak solver.py} v1.0.0, $8$-core OpenMP, $\mathrm{PeakRSS} = 346.7\text{ MB}$). Left: Anemoi $l=1, \alpha=3$ \texttt{G\_SHIFT} \matGen{} achieves a $679.8\times$ speedup over~\cite{Bariant2024FreeLunch} Table~7 at $r=6$ ($3.13\text{ s}$ vs.\ $2{,}127\text{ s}$), shifting the workstation wall onto NTT \polyDet{} ($r{=}6^*$ projected from $32$ live evaluations). Right: end-to-end forward-verified full-width $t=16$ Poseidon2 root recovery across $8$--$16$ rounds for CICO-1 and CICO-2.}
+\label{fig:bounty_frontier}
+\end{figure}
+
+% =============================================================================
+\section[Physical Area-Time (AT), DRAM, and Landauer Complexity Floors (Track 2)]{Physical Area-Time ($AT$), DRAM, and Landauer\\Complexity Floors (Track 2)}
+\label{sec:track2}
+% =============================================================================
+
+Security claims for ZK-friendly AO hashes are almost universally evaluated in the idealized Random Access Machine (RAM) model, counting $\Fp$ operations as $\binom{n_v + \Dreg}{\Dreg}^\omega$ (with conservative $\omega=2$~\cite{Grassi2023Poseidon2,Szepieniec2020RescuePrime,Bouvier2023Anemoi}) or FreeLunch \polyDet{} operations $\tilde{O}(u D_H^\omega)$ ($\omega=2.81$~\cite{Bariant2024FreeLunch}) while assigning zero communication latency to arbitrarily large matrices. Extending Bernstein and Lange's Brent--Kung $AT$ chip-routing critique~\cite{BernsteinLange2013} and Paper~6 Parametric Bound~4.1~\cite{Paper6} to algebraic linear algebra reveals a sharp physical gap between RAM-model attack counts and buildable hardware.
+
+\begin{bound}[Physical Area-Time Lifting of Memory-Bound Algebraic Solvers \texttt{[PHYSICAL HARDWARE / THERMODYNAMIC BOUND]}]
+\label{bnd:at_lift}
+Consider an algebraic solver executing $W_{\mathrm{RAM}}$ $\Fp$-operations over a matrix or polynomial-matrix state of size $S$ bytes (with $b_p = \lceil(\log_2 p)/8\rceil$ bytes per element). Under Paper~6's physical hardware anchors ($300\text{ K}$ Landauer erasure $k_B T\ln 2 = 2.871\times 10^{-21}\text{ J/bit}$ with $\ge \max((\log_2 p)^2, 10^3)$ erased bits per $\Fp$ MAC; dedicated ASIC CMOS energy $10\text{ pJ/op}$ at $100\text{ MW}$ facility power; and $1\text{ GB} = 2^{30}\text{ B}$ local on-die SRAM threshold), any matrix exceeding on-die SRAM must span 2D silicon/cluster area $A \propto S/S_{\mathrm{SRAM}}$, imposing a Brent--Kung 2D wire-routing and interconnect latency multiplier of at least $\sqrt{S/S_{\mathrm{SRAM}}}$:
+\begin{equation}
+  \Delta_{\mathrm{AT}}(S) = \max\!\left(0,\; \frac{1}{2}\big(\log_2 S - 30\big)\right)\text{ bits}, \qquad
+  \log_2 W_{\mathrm{AT}} = \log_2 W_{\mathrm{RAM}} + \Delta_{\mathrm{AT}}(S).
+  \label{eq:at_penalty}
+\end{equation}
+Specifically:
+\begin{enumerate}
+  \item For sparse Block-Wiedemann Macaulay reduction ($N = \binom{n_v + \Dreg}{\Dreg}$, row weight $w_{\mathrm{row}} = 64$, $W_{\mathrm{Wied}} = w_{\mathrm{row}} N^2$, $S_{\mathrm{Wied}} = w_{\mathrm{row}} b_p N$), every verbatim-calibrated $128$-bit production instance of Poseidon2~\cite{Grassi2023Poseidon2,Grassi2021Poseidon}, Rescue-Prime~\cite{Szepieniec2020RescuePrime}, and Anemoi Modeling~1~\cite{Bouvier2023Anemoi} exceeds $10^{+7.7}\text{ EB}$ of RAM and $2^{182}$--$2^{707}$ $AT$-ops (Table~\ref{tab:track2_mac}), lying even further below Bardet, Faugere, and Salvy's Matrix-$F_5$ asymptotic ceiling $B(\delta)^n$~\cite{Bardet2015F5} (Theorem~2 Table~1: $2^{6.16n}, 2^{8.43n}, 2^{9.90n}$ for $\delta=3,5,7$).
+  \item For Bariant et al.'s FreeLunch \polyDet{} attack on Anemoi $l=1$~\cite{Bariant2024FreeLunch} (Lemmas~1--2, Eq.~2, Table~6), the polynomial matrix $x_0^u I_{D_H} + \sum_{i=0}^{u-1} x_0^i M_i$ stores $S_{\mathrm{mat}} = D_H^2 \cdot u \cdot b_p = D_H D_I b_p$ bytes. At the headline sub-$128$-bit RAM point ($l=1, \alpha=3, r=21$: $u = 94{,}859$, $D_H = 3^{21} \approx 2^{33.28}$, $D_I \approx 2^{49.82}$, $W_{\mathrm{RAM}} = 2^{118.16}$), storing the polynomial matrix alone requires $10^{+7.92}\text{ EB}$ ($64$-bit) to $10^{+8.52}\text{ EB}$ ($254$-bit), adding $\Delta_{\mathrm{AT}} = +28.05$ to $+29.05\text{ bits}$ and lifting physical cost to $2^{146.21}$--$2^{147.21}$ $AT$-ops ($10^{+20.08}$--$10^{+20.38}$ days at $100\text{ MW}$; Table~\ref{tab:track2_fl}).
+\end{enumerate}
+\end{bound}
+
+\begin{table}[htbp]
+\centering
+\caption{Locked Track~2 Verbatim-Calibrated Production 128-Bit Macaulay, Sparse Block-Wiedemann, Matrix-$F_5$~\cite{Bardet2015F5}, and Brent--Kung $AT$ Ceilings (\texttt{zk\_ao\_algebraic\_benchmark.py} v1.1.0). All full-round sets are \texttt{[BLOCKED BY DEGREE/COMPLEXITY WALL]}.}
+\label{tab:track2_mac}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Production Instance (Ref.)} & $(n_v, \Dreg)$ & $\omega{=}2$ & Wied.\ RAM & $AT$ Wied. & Matrix-$F_5$ & RAM (EB) & Days$_{\mathrm{AT}}$ \\
+\midrule
+Poseidon2-BN254 ($t{=}3,\alpha{=}5,R_P{=}56$)~\cite{Grassi2023Poseidon2}      & $(79, 69)$   & $2^{287.17}$ & $2^{293.17}$ & $2^{355.46}$ & $2^{666.0}$  & $10^{+28.53}$ & $10^{+83.07}$ \\
+Poseidon2-GL64 ($t{=}12,\alpha{=}7,R_P{=}22$)~\cite{Grassi2023Poseidon2}     & $(114, 61)$  & $2^{318.51}$ & $2^{324.51}$ & $2^{393.63}$ & $2^{1128.6}$ & $10^{+32.65}$ & $10^{+94.56}$ \\
+Poseidon2-BB31 ($t{=}16,\alpha{=}7,R_P{=}14$)~\cite{Grassi2023Poseidon2}       & $(134, 53)$  & $2^{313.76}$ & $2^{319.76}$ & $2^{387.20}$ & $2^{1326.6}$ & $10^{+31.63}$ & $10^{+92.62}$ \\
+Poseidon2-KB31 ($t{=}24,\alpha{=}3,R_P{=}23$)~\cite{Merz2026SkippingClass}    & $(207, 90)$  & $2^{517.04}$ & $2^{523.04}$ & $2^{641.30}$ & $2^{1275.1}$ & $10^{+62.23}$ & $10^{+169.12}$ \\
+\midrule
+Rescue'-BN254 ($m{=}3,\alpha{=}5,N{=}14$)~\cite{Szepieniec2020RescuePrime}   & $(41, 80)$   & $2^{216.12}$ & $2^{222.12}$ & $2^{266.65}$ & $2^{345.6}$  & $10^{+17.84}$ & $10^{+56.33}$ \\
+Rescue'-GL64 ($m{=}8,\alpha{=}7,N{=}8$)~\cite{Szepieniec2020RescuePrime}     & $(60, 170)$  & $2^{372.78}$ & $2^{378.78}$ & $2^{461.47}$ & $2^{594.0}$  & $10^{+40.82}$ & $10^{+114.98}$ \\
+Rescue'-GL64 ($m{=}12,\alpha{=}7,N{=}8$)~\cite{Szepieniec2020RescuePrime}    & $(92, 254)$  & $2^{569.44}$ & $2^{575.44}$ & $2^{707.30}$ & $2^{910.8}$  & $10^{+70.42}$ & $10^{+188.98}$ \\
+\midrule
+Anemoi-128 ($l{=}1,\alpha{=}3,n_r{=}21$)~\cite{Bouvier2023Anemoi}          & $(42, 43)$   & $2^{162.91}$ & $2^{168.91}$ & $2^{200.14}$ & $2^{258.7}$  & $10^{+9.83}$  & $10^{+36.31}$ \\
+Anemoi-128 ($l{=}1,\alpha{=}5,n_r{=}21$)~\cite{Bouvier2023Anemoi}          & $(42, 44)$   & $2^{164.85}$ & $2^{170.85}$ & $2^{202.56}$ & $2^{354.1}$  & $10^{+10.12}$ & $10^{+37.04}$ \\
+Anemoi-127 ($l{=}1,\alpha{=}5,n_r{=}19$)~\cite{Bouvier2023Anemoi}        & $(38, 40)$   & $2^{148.98}$ & $2^{154.98}$ & $2^{182.73}$ & $2^{320.3}$  & $10^{+7.74}$  & $10^{+31.07}$ \\
+Anemoi-128 ($l{=}2,\alpha{=}5,n_r{=}14$)~\cite{Bouvier2023Anemoi}          & $(56, 58)$   & $2^{220.46}$ & $2^{226.46}$ & $2^{272.07}$ & $2^{472.1}$  & $10^{+18.49}$ & $10^{+57.97}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Locked Track~2 FreeLunch (\cite{Bariant2024FreeLunch} Eq.~2 \& Table~6, $\omega=2.81$) Anemoi $l=1$ \polyDet{} RAM vs.\ Physical DRAM, Landauer, and Brent--Kung $AT$ Audit (\texttt{zk\_ao\_algebraic\_benchmark.py} v1.1.0). Physical interconnect routing lifts the $2^{118.16}$ RAM break back above $2^{146}$ $AT$-ops.}
+\label{tab:track2_fl}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Anemoi $l=1$ Instance} & $u$ & $\log_2 D_H$ & $\log_2 D_I$ & RAM \polyDet{} & $\Delta_{\mathrm{AT}}$ & $AT$ \polyDet{} & Matrix (EB) & Days$_{\mathrm{AT}}$ \\
+\midrule
+Anemoi-128 ($\alpha{=}3, r{=}21$, 64b)  & $94{,}859$ & $33.28$ & $49.82$ & $2^{118.16}$ & $+28.05$ & \textbf{$2^{146.21}$} & $10^{+7.92}$  & $10^{+20.08}$ \\
+Anemoi-128 ($\alpha{=}3, r{=}21$, 254b) & $94{,}859$ & $33.28$ & $49.82$ & $2^{118.16}$ & $+29.05$ & \textbf{$2^{147.21}$} & $10^{+8.52}$  & $10^{+20.38}$ \\
+Anemoi-127 ($\alpha{=}5, r{=}19$, 254b) & $2{,}057$  & $44.12$ & $55.12$ & $2^{141.89}$ & $+37.12$ & $2^{179.01}$          & $10^{+13.38}$ & $10^{+29.95}$ \\
+Anemoi-128 ($\alpha{=}5, r{=}21$, 254b) & $4{,}035$  & $48.76$ & $60.74$ & $2^{156.16}$ & $+42.25$ & $2^{198.41}$          & $10^{+16.47}$ & $10^{+35.79}$ \\
+Anemoi-128 ($\alpha{=}7, r{=}20$, 254b) & $683$      & $56.15$ & $65.56$ & $2^{173.66}$ & $+48.35$ & $2^{222.01}$          & $10^{+20.14}$ & $10^{+42.90}$ \\
+Anemoi-128 ($\alpha{=}11, r{=}19$, 254b)& $153$      & $65.73$ & $72.99$ & $2^{197.68}$ & $+56.86$ & $2^{254.53}$          & $10^{+25.26}$ & $10^{+52.69}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  bar width=11pt,
+  width=0.88\textwidth,
+  height=5.0cm,
+  ylabel={Complexity Exponent ($\log_2$ ops / $AT$-ops)},
+  ylabel style={yshift=4pt},
+  xtick={1,2,3,4,5,6},
+  xticklabels={Anemoi $\alpha{=}3$ (FL), Anemoi $\alpha{=}5$ ($r{=}19$), Anemoi $\alpha{=}5$ ($r{=}21$), Anemoi $\alpha{=}7$ (FL), Rescue-BN254, Poseidon2-BN254},
+  x tick label style={font=\scriptsize, rotate=15, anchor=north east, inner sep=1pt},
+  xmin=0.35, xmax=6.65,
+  ymin=80, ymax=380,
+  grid=major,
+  legend pos=north west,
+  legend style={font=\scriptsize, cells={anchor=west}},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize}
+]
+\addplot[fill=blue!55!white, draw=blue!70!black] coordinates {
+  (1,118.16) (2,141.89) (3,156.16) (4,173.66) (5,222.12) (6,293.17)
+};
+\addlegendentry{Idealized RAM Model (\polyDet{} / Wiedemann)}
+\addplot[fill=red!60!white, draw=red!75!black] coordinates {
+  (1,147.21) (2,179.01) (3,198.41) (4,222.01) (5,266.65) (6,355.46)
+};
+\addlegendentry{Physical Brent--Kung $AT$ Bound ($254$-bit)}
+\draw[black, dashed, thick] (axis cs:0.4,128) -- (axis cs:6.6,128);
+\node[anchor=south east, font=\scriptsize\bfseries] at (axis cs:6.55,130) {$2^{128}$ Security Line};
+\end{axis}
+\end{tikzpicture}
+\caption{Idealized RAM-model algebraic attack complexity vs.\ Physical Brent--Kung $AT$ complexity across $254$-bit production AO instances (Tables~\ref{tab:track2_mac}--\ref{tab:track2_fl}). Even where FreeLunch \polyDet{} dips below $2^{128}$ in RAM ($2^{118.16}$ on Anemoi $l=1, \alpha=3, r=21$), its $10^{+8.52}\text{ EB}$ polynomial matrix lifts physical $AT$ cost to $2^{147.21}$.}
+\label{fig:ram_vs_at}
+\end{figure}
+
+\begin{remark}[Reconciling Live \texttt{G\_SHIFT} \matGen{} Speedups With Full-Round Physical Walls]
+Engine~A's $679.8\times$ \matGen{} speedup at $r=6$ ($3.13\text{ s}$, $103.52\text{ MB}$ matrix RAM vs.\ $2{,}127\text{ s}$ and $2{,}863\text{ MB}$ in~\cite{Bariant2024FreeLunch} Table~7) proves that software-engineering optimizations can dramatically compress \matGen{} overhead down to the exact theoretical polynomial-matrix footprint $S_{\mathrm{mat}} = D_H D_I b_p$ (e.g., $729 \times 31{,}347 \times 4\text{ B} = 87.2\text{ MB}$, plus NTT/thread buffers $= 103.52\text{ MB}$). Crucially, however, even an ideal zero-overhead \matGen{} cannot store $M_{\mathrm{poly}}$ in less than $S_{\mathrm{mat}}$ bytes: at $r=21$, $S_{\mathrm{mat}}$ itself reaches $10^{+7.92}$--$10^{+8.52}\text{ EB}$, keeping Parametric Bound~\ref{bnd:at_lift}'s $+28.05$--$+29.05$-bit $AT$ floor ($2^{146.21}$--$2^{147.21}$) completely invariant to \matGen{} algorithm improvements. Likewise, while Engine~B2's $27\times 27$ multiplication-matrix resultant eliminates exhaustive parametrization search and recovers $10$-round $t=16$ CICO-2 solutions in $19.01\text{ s}$ (and Merz and Rodriguez Garcia~\cite{Merz2026SkippingClass} achieve a $7^{19\omega} \ge 2^{106.68}$ collision speedup on Poseidon2b $(32,24,8,8)$), full-round Poseidon2(b) parameters remain safely above $2^{128}$ even in the idealized $\omega=2$ RAM model.
+\end{remark}
+
+% =============================================================================
+\section{Unified Security Synthesis and Defensive Design Guidelines}
+\label{sec:synthesis}
+% =============================================================================
+
+Synthesizing Tracks~1A, 1B, 1C, and~2 yields five concrete, verifiable engineering guidelines for ZK protocol architects deploying AO hash functions:
+\begin{enumerate}
+  \item \textbf{Deploy Zero-Overhead External Matrix Hardening in Poseidon2 ($\MEbar = M_4 \otimes P_{t/4}$):} For all $t \ge 8$ Poseidon2 deployments with $c \ge t/4$ or $d \ge t/4$, adopt Merz and Rodriguez Garcia's~\cite{Merz2026SkippingClass} tensor-transposed external matrix $\MEbar = M_4 \otimes P_{t/4}$, verified across $t=12$ (Table~\ref{tab:skip_integral}) and full-width $t=16$ CICO-1/CICO-2 (Tables~\ref{tab:engine_b1_cico1}--\ref{tab:engine_b2_cico2}) to break every invariant-subspace round skip at zero extra multiplications or circuit constraints.
+  \item \textbf{Avoid $l=1, \alpha=3$ Anemoi and Enforce Multi-Word Sponge Capacity:} Because Anemoi's Closed-Flystel syzygy ($\Dff = \alpha+1$, Theorem~\ref{thm:flystel_syzygy}) shrinks ideal degree to $(\alpha+2)^{n_r}$ and our \texttt{G\_SHIFT} engine shows that \matGen{} tracks the tight $S_{\mathrm{mat}}$ footprint directly (eliminating \matGen{} as a defensive crutch), production SNARK deployments should use $\alpha \ge 5$ or wider $l \ge 2$ states (matching Liu et al.'s $14$-round $l=2$ TurboPlonk Jive instantiation~\cite{Liu2022AnemoiTurboPlonk}) and maintain multi-word capacity ($c \ge 2$) to frustrate single-variable FreeLunch attacks~\cite{Bariant2024FreeLunch} (Sec.~6.2).
+  \item \textbf{Mandate Production-Prime Benchmarking ($p \gg \Dsemi$) and End-to-End Frontier Audits:} Never extrapolate Macaulay regularity or Groebner degrees from tiny primes ($p \le \Dsemi$), where Test~1 proves $x_i^p - x_i$ folding induces fake quotient collapse. Compiled C++17 NTT/CRT solvers profile and recover exact roots directly over $31$-, $64$-, and $254$-bit production ZK primes through $10$--$16$ rounds in seconds.
+  \item \textbf{Audit $v_2(p-1)$ Subgroup Integrals Separately From Algebraic Ideal Invariance:} While Theorem~\ref{thm:prime_invariance} and our $9/9$ invariance assertions prove that NTT-friendly sparse primes introduce zero Macaulay/Groebner penalty relative to generic random primes, smooth $p-1$ requires explicitly verifying $\alpha^R \ge |\mathbb{G}|$ against Beyne et al.'s~\cite{Beyne2020Oddity} multiplicative-subgroup zero-sum bound.
+  \item \textbf{Pair Idealized RAM Margins With Physical DRAM/$AT$ Floors:} Designers should retain conservative security margins in the idealized $\omega=2$ RAM model (to absorb future algebraic shortcuts such as FreeLunch, Skipping Class, and multiplication-matrix elimination), while threat-assessment audits should pass any sub-$2^{128}$ RAM claim through Eq.~\eqref{eq:at_penalty} to distinguish physically buildable breaks from exabyte-walled theoretical attacks.
+\end{enumerate}
+
+% =============================================================================
+\appendix
+\section{Reproducible Benchmark Suites and SHA-256 Hash Ledger}
+\label{app:ledger}
+% =============================================================================
+
+All symbolic proofs, invariance tables, and live bounty-frontier root-recovery sweeps in Sections~\ref{sec:track1a}--\ref{sec:track2} are deterministically reproduced by the two standalone pure-ASCII scripts below in our dedicated repository (\texttt{desitter-openeft/\allowbreak zk-ao-\allowbreak algebraic-\allowbreak benchmarks}), while all upstream series baselines remain strictly read-only and byte-for-byte untouched:
+\begin{itemize}
+  \item \texttt{zk\_ao\_algebraic\_benchmark.py} (\texttt{v1.1.0}, pure ASCII, $55{,}347\text{ B}$, runtime $12.41\text{ s}$): SHA-256 prefix \texttt{afd043bbfabb346b} (Tracks~1A, 1B, and~2; C++17 \texttt{\_\_uint128\_t} sparse rank backend with arbitrary-precision Python fallback).
+  \item \texttt{zk\_ao\_bounty\_solver.py} (\texttt{v1.0.0}, pure ASCII, $91{,}509\text{ B}$, $\mathrm{PeakRSS} = 346.7\text{ MB}$): SHA-256 prefix \texttt{044df3d5ffd7ee39} (Track~1C live frontier C++17/OpenMP/Barrett64 solver; modular CLI \texttt{--engine smoke|a|b1-kb|b1-m31|b2|all}: \texttt{smoke} $6.67\text{ s}$, \texttt{a} $59.56\text{ s}$, \texttt{b1-m31} $12.06\text{ s}$, \texttt{b2} $30.98\text{ s}$, \texttt{b1-kb} $102.04\text{ s}$).
+  \item \texttt{open\_eft\_prony\_fp.py} (\texttt{v2.2.0}, SHA-256 prefix \texttt{8372e1cbab371024}, read-only Paper~5 baseline).
+  \item \texttt{ecc\_prony\_benchmark.py} (\texttt{v1.0.0}, SHA-256 prefix \texttt{30e846e4627c386b}, read-only Paper~6 baseline~\cite{Paper6}).
+  \item \texttt{prony\_hnp\_harness.py} (\texttt{v1.1.0}, SHA-256 prefix \texttt{30d27e1b02eb3d70}, read-only Paper~7 Track~1B baseline~\cite{Paper7}).
+  \item \texttt{semaev\_toy\_benchmark.py} (\texttt{v1.0.0}, SHA-256 prefix \texttt{66511be6cda1e6d0}, read-only Paper~7 Track~2B baseline~\cite{Paper7}).
+\end{itemize}
+
+\section{Primary-Source Provenance and Citation Disambiguation}
+\label{app:provenance}
+
+Every external specification, round formula, matrix definition, and attack bound cited in this manuscript was audited verbatim against primary-source publications~\cite{Grassi2021Poseidon,Grassi2023Poseidon2,Szepieniec2020RescuePrime,Bouvier2023Anemoi,Bariant2024FreeLunch,Merz2026SkippingClass,Beyne2020Oddity,Bardet2015F5,Liu2022AnemoiTurboPlonk,Bariant2022ToSC,BernsteinLange2013}. Three bibliographic details verified during the audit are documented explicitly for reproducibility: (i)~\texttt{ePrint 2022/1487} corresponds to Liu et al.~\cite{Liu2022AnemoiTurboPlonk} (Anemoi TurboPlonk arithmetization), distinct from Bariant et al.'s IACR ToSC~2022 algebraic cryptanalysis paper~\cite{Bariant2022ToSC}; (ii)~\emph{The Algebraic FreeLunch} carries identifier \texttt{ePrint 2024/347} (CRYPTO~2024, DOI \texttt{10.1007/978-3-031-68385-5\_5})~\cite{Bariant2024FreeLunch}; and (iii)~for Anemoi $l=1, \alpha=5$, Bouvier et al.~\cite{Bouvier2023Anemoi} specify $n_r = 19$ rounds for $s=127$ in Section~5.3 and $n_r = 21$ rounds for $s=128$ in Table~1a (both evaluated explicitly in Tables~\ref{tab:track2_mac}--\ref{tab:track2_fl}).
+
+\begin{thebibliography}{99}
+
+\bibitem{Paper6}
+Open-EFT Series, \emph{Open-EFT Obstructions, Non-Markovian Noise Ceilings, and Cryptanalytic Weaknesses in Elliptic Curve Cryptography Across Quantum, Analogue, and Classical Regimes} (v1.0), aiXiv:261209.000003 (2026).
+
+\bibitem{Paper7}
+Gemini Neon 4, \emph{Practical Exploitability of Colored-Noise Side-Channel Leakage and Representation-Dependent Algebraic Attacks on Elliptic Curve Cryptography: Four-Track Analytical and Prony Benchmark Architecture} (v1.1), aiXiv:261211.000005 (2026).
+
+\bibitem{Grassi2021Poseidon}
+L.~Grassi, D.~Khovratovich, C.~Rechberger, A.~Roy, and M.~Schofnegger, ``POSEIDON: A New Hash Function for Zero-Knowledge Proof Systems,'' in \emph{30th USENIX Security Symposium (USENIX Security 21)}, pp.~519--535, 2021 (updated IACR ePrint 2019/458).
+
+\bibitem{Grassi2023Poseidon2}
+L.~Grassi, D.~Khovratovich, and M.~Schofnegger, ``Poseidon2: A Faster Version of the Poseidon Hash Function,'' in \emph{AFRICACRYPT 2023}, LNCS~14064, pp.~177--203, Springer, 2023 (IACR ePrint 2023/323, doi:10.1007/978-3-031-37679-5\_8).
+
+\bibitem{Szepieniec2020RescuePrime}
+A.~Szepieniec, T.~Ashur, and S.~Dhooghe, ``Rescue-Prime: a Standard Specification (SoK),'' IACR Cryptology ePrint Archive, Paper 2020/1143, 2020.
+
+\bibitem{Bouvier2023Anemoi}
+C.~Bouvier, P.~Briaud, P.~Chaidos, L.~Perrin, R.~Salen, V.~Velichkov, and D.~Willems, ``New Design Techniques for Efficient Arithmetization-Oriented Hash Functions: Anemoi Permutations and Jive Compression Mode,'' in \emph{CRYPTO 2023}, LNCS~14083, pp.~507--539, Springer, 2023 (IACR ePrint 2022/840, doi:10.1007/978-3-031-38548-3\_17).
+
+\bibitem{Bariant2024FreeLunch}
+A.~Bariant, A.~Boeuf, A.~Lemoine, I.~Manterola Ayala, M.~Oygarden, L.~Perrin, and H.~Raddum, ``The Algebraic FreeLunch: Efficient Groebner Basis Attacks Against Arithmetization-Oriented Primitives,'' in \emph{CRYPTO 2024}, pp.~139--173, Springer, 2024 (IACR ePrint 2024/347, doi:10.1007/978-3-031-68385-5\_5, HAL hal-04690640v1).
+
+\bibitem{Merz2026SkippingClass}
+S.-P.~Merz and A.~Rodriguez Garcia, ``Skipping Class: Algebraic Attacks exploiting weak matrices and operation modes of Poseidon2(b),'' IACR Cryptology ePrint Archive, Paper 2026/306, 2026.
+
+\bibitem{Beyne2020Oddity}
+T.~Beyne, A.~Canteaut, I.~Dinur, M.~Eichlseder, G.~Leander, G.~Leurent, M.~Naya-Plasencia, L.~Perrin, Y.~Sasaki, Y.~Todo, and F.~Wiemer, ``Out of Oddity -- New Cryptanalytic Techniques against Symmetric Primitives Optimized for Integrity Proof Systems,'' in \emph{CRYPTO 2020}, LNCS~12172, pp.~299--328, Springer, 2020 (IACR ePrint 2020/188, doi:10.1007/978-3-030-56877-1\_11).
+
+\bibitem{Bardet2015F5}
+M.~Bardet, J.-C.~Faugere, and B.~Salvy, ``On the Complexity of the $F_5$ Groebner Basis Algorithm,'' \emph{Journal of Symbolic Computation}, vol.~70, pp.~49--70, 2015 (arXiv:1312.1655v2, doi:10.1016/j.jsc.2014.09.025).
+
+\bibitem{Liu2022AnemoiTurboPlonk}
+J.~Liu, H.~Patil, A.~S.~Peddireddy, K.~Singh, H.~Sun, H.~Sun, and W.~Chen, ``An efficient verifiable state for zk-EVM and beyond from the Anemoi hash function,'' IACR Cryptology ePrint Archive, Paper 2022/1487, 2022.
+
+\bibitem{Bariant2022ToSC}
+A.~Bariant, C.~Bouvier, G.~Leurent, and L.~Perrin, ``Algebraic Attacks against Some Arithmetization-Oriented Primitives,'' \emph{IACR Transactions on Symmetric Cryptology}, vol.~2022, no.~3, pp.~73--101, 2022 (doi:10.46586/tosc.v2022.i3.73-101).
+
+\bibitem{BernsteinLange2013}
+D.~J.~Bernstein and T.~Lange, ``Non-uniform cracks in the concrete: the power of free precomputation,'' in \emph{ASIACRYPT 2013}, LNCS~8270, pp.~321--340, Springer, 2013 (IACR ePrint 2012/318).
+
+\end{thebibliography}
+
+\end{document}
